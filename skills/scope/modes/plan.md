@@ -2,13 +2,13 @@
 
 ### Step 1: Locate the scope; greenfield / brownfield / monorepo
 
-Detect (skip `node_modules/`, `.git/`, and .NET output `bin/`, `obj/`, `.vs/`, `TestResults/`): source files (any `.ts`, `.tsx`, `.js`, `.py`, `.go`, `.rs`, `.cs`, `.fs`; presence ⇒ brownfield, none ⇒ greenfield); manifests (`package.json`, `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `global.json`); root `AGENTS.md`; existing scope under `docs/scope/` (`scope.md`, or `index.md` + epic files; monorepo: `docs/scope/<workspace>/`), noting the shape.
+Detect (skip `node_modules/`, `.git/`, and .NET output `bin/`, `obj/`, `.vs/`, `TestResults/`): source files (any `.ts`, `.tsx`, `.js`, `.py`, `.go`, `.rs`, `.cs`, `.fs`; presence ⇒ brownfield, none ⇒ greenfield); manifests (`package.json`, `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `global.json`; supporting .NET signals `Directory.Build.props`, `Directory.Packages.props`); root `AGENTS.md`; existing scope under `docs/scope/` (`scope.md`, or `index.md` + epic files; several products: `docs/scope/<product>/`), noting the shape.
 
-Scope by product boundary: one scope per independently deployable product (a frontend, an API, a worker, a service), never per project or layer. A .NET solution of one API plus its `Domain`/`Application`/`Infrastructure`/`*.Tests` projects is one product, not a monorepo.
+Scope by product boundary: one product, one scope, however many layers, projects, frontends, APIs, workers, or services implement it. Deployables and workspace markers are signals, not proof of separate products. A layered .NET API (`Domain`/`Application`/`Infrastructure`/`*.Tests`) is one product, not a monorepo.
 
 Read exactly one route file before continuing to Step 2:
 
-- `modes/plan-monorepo.md` when workspace markers or two or more deployable products (full stack frontend + API, microservices) show a monorepo.
+- `modes/plan-monorepo.md` when workspace markers or several deployables (apps, APIs, workers, services) are present, to settle the product grouping.
 - `modes/plan-brownfield.md` when source files or a manifest show an existing codebase or an existing scope is being extended.
 - `modes/plan-greenfield.md` when there is no source code and no manifest yet.
 
@@ -20,7 +20,7 @@ Do not follow a fixed script or a set number of rounds. Enumerate the planning d
 
 Cover at least these dimension groups (a checklist of what to reach, not an order to recite; add product specific dimensions freely):
 
-- **Product & business**: MVP boundary (smallest version delivering the core value; most important); primary audience (only if unclear); monetization (free / subscription / one time / usage based / ads / none yet; shapes billing features); success metric (signups, activation, revenue; informs analytics features); hard constraints (deadline, budget, team size, compliance scope, a mandated platform or existing system; shape phasing and weights; record them on the `**Constraints:**` header).
+- **Product & business**: MVP boundary (smallest version delivering the core value; most important); primary audience (only if unclear); monetization (free / subscription / one time / usage based / ads / none yet; shapes billing features); success metric (signups, activation, revenue; informs analytics features); hard constraints (deadline, budget, team size, compliance scope, a mandated platform or existing system; shape phasing and weights; record only the mandates (platform, existing system, compliance, a fixed deadline) on the `**Constraints:**` header).
 - **Capabilities**: the cross cutting capabilities the product plausibly needs, by type (e.g. authentication, authorization (roles, permissions), multi tenant orgs, payments/billing, email/notifications, file/media upload, search, realtime, admin panel, public API, background jobs and schedules, messaging and events, third party integrations and webhooks, audit trail, reporting and exports, import or migration from a legacy system), as a multi select. Confirm in scope this slice vs deferred; each selected becomes one or more features. Name capabilities, never the implementing tool.
 - **Cross cutting & go to market** (routinely forgotten, in the plan from day one): SEO (public/marketing pages, metadata, sitemap, structured data, social cards, SSR/SSG needs; skip for purely internal/auth walled apps); performance (Core Web Vitals targets, caching, expected load); analytics & tracking (product analytics, error monitoring, conversion events); accessibility (WCAG target); internationalization (languages/locales, RTL); legal/compliance (cookie consent, privacy/terms, GDPR/CCPA, age gating). Backend operations: observability (structured logs, tracing, health checks), API versioning for outside consumers, rate limiting, idempotency and retries, data retention and backups. No UI → skip the UI only items.
 
@@ -45,7 +45,7 @@ Header value = project default; a single feature may override via the optional p
 
 ### Step 4: Foundations first sequencing (a principle every build approach obeys)
 
-No approach starts a feature slice before the ground it stands on exists (working skeleton before features): lead with explicit foundation features (stack, tooling, data model, design system, walking skeleton), never buried sub tasks, cheaper foundation before what depends on it. Then the feature slices, ordered and phased per Step 3 (Phasing column: `Foundation`, `Skeleton`, the slice/journey e.g. `Slice 2`, or `Deferred`; Order column: integer build sequence across the whole scope).
+No approach starts a feature slice before the ground it stands on exists (working skeleton before features): lead with explicit foundation features (stack, tooling, data model, design system, walking skeleton; each only where the product needs it), never buried sub tasks, cheaper foundation before what depends on it. Exception: Facade's mock screen phase comes before the Data model and walking skeleton rows, which precede its first wiring slice (`modes/plan-greenfield.md`). Then the feature slices, ordered and phased per Step 3 (Phasing column: `Foundation`, `Skeleton`, the slice/journey e.g. `Slice 2`, or `Deferred`; Order column: integer build sequence across the whole scope).
 
 - **Greenfield (and greenfield monorepo)**: apply the full foundations first sequencing in `modes/plan-greenfield.md` (the ordered foundation features, then how each build approach shapes the slices). That route file is your Step 4 detail.
 - **Brownfield**: the foundations already exist; do not plan them again. Plan the next slice on top per `modes/plan-brownfield.md`, shaping it to the Step 3 approach; enroll already built features rather than laying foundations.
@@ -54,13 +54,13 @@ No approach starts a feature slice before the ground it stands on exists (workin
 
 From the answers, produce the feature list: foundations first (Step 4), then slices, then explicitly deferred nice to haves. Per feature:
 
-- Keep features small: one page or one cohesive unit each (a listing, a product page, and a cart are three features, not one "storefront"; backend: one resource's endpoints, one integration, or one job); split anything spanning unrelated screens.
+- Keep features small but whole: one business capability a user or operator would recognize, e.g. one page or one cohesive unit (a listing, a product page, and a cart are three features, not one "storefront"; backend: one integration or one job). Split anything spanning unrelated screens or capabilities, never one capability by layer, app, or service (its UI, API, realtime push, events, each service's part): that division, its contracts, and its order go in the spec's `## Build plan`.
 - **Intent (1 to 2 lines)**: what it is and why it matters.
 - **Done when line (acceptance criteria seeds)**: one compact `Done when:` line of observable outcomes (e.g. "user can filter the list and the URL reflects it; empty and error states render"). Seeds, not a spec; `/architect` grows them into the spec's full requirements and acceptance criteria. Load bearing outcomes only.
 - **Workflow tier** (only when it differs from the project default set in Step 5b): `Prototype` / `Alpha` / `Beta` / `GA`, from this feature's risk, scope, and compliance sensitivity. Most features inherit the project default; tag a feature only when it warrants more or less rigor than the rest (e.g. in a `Beta` project: `· GA` on payment capture, ledger or balance changes, authorization rules, a migration over production data, or a public API contract; `· Alpha` on an internal read only report; `· Prototype` on a spike). Higher tier → more likely `Needs spec: yes`.
 - **Approach (optional per feature override)**: defaults to inherit. Only when genuinely best built differently, run a Build approach panel for THAT feature: `(recommended) inherit the project default` on top, plus the named approaches (Tracer Bullet · Skateboard · Facade (prototype grade) · Journey) as overrides; same panel and no hardcoded tool conventions as Step 3, tag and precedence rules per Step 3.
 - **Needs spec?**: the invent test: would building it require a decision the engineer hasn't made? Yes for a provider/library choice, a data model, a cross cutting pattern, the design system, a whole page/screen with no spec yet, or behavior that is not trivial (search, filtering, recommendations). No only for genuinely pure implementation an existing `design.md`/spec/convention covers. Unsure → yes; an unflagged decision is the expensive miss. `GA`/`Beta` tier → almost always yes.
-- One decision per spec: multiple distinct decisions in one feature → one `Needs spec: yes` item each, never one lumped "strategy" spec. Several sharing one broad decision that then splits → an umbrella that dependents reference; never mark a dependent `no` when it carries its own decision.
+- One decision per spec: multiple distinct decisions in one feature → one `Needs spec: yes` item each, never one lumped "strategy" spec; technical decisions inside one capability (transport, event shape, each service's part) → an umbrella spec with children, not extra rows. Several sharing one broad decision that then splits → an umbrella that dependents reference; never mark a dependent `no` when it carries its own decision.
 
 No build task breakdown: a not yet designed feature gets exactly one checkbox, its entry command (`/architect <feature>` if it `needs a decision`, else `/develop <feature>`; the coding standards and tooling foundation's is `/audit`). Never enumerate UI / data model / API / test sub tasks, and never add a separate `Next:` line (the next step is the first unticked box). Never plan an analysis or inventory row or step (cataloguing duplication, listing call sites, auditing current state; SKILL.md Artifact ownership).
 
@@ -82,7 +82,7 @@ Record the pick as the project default in the scope header `**Workflow:**` line 
 
 List the scope location again immediately before writing (a teammate may have changed it), then write per `scope-template.md`:
 
-- Small product → single file `docs/scope/scope.md` (monorepo: `docs/scope/<workspace>/scope.md`): At a glance table (including brownfield enrolled features) + phase grouped feature sections + legend.
+- Small product → single file `docs/scope/scope.md` (several independent products: `docs/scope/<product>/scope.md`): At a glance table (including brownfield enrolled features) + phase grouped feature sections + legend.
 - Large product → epic split per Artifact ownership (`docs/scope/index.md` + `docs/scope/<epic>.md`); promote only when `scope.md` has outgrown a comfortable scan, else stay single file.
 - Run again (living update): edit in place, never a dated file: append new rows with the next free `#`, sharpen existing rows' intent/seeds, leave existing statuses untouched; set a now out of scope row to `dropped` (never delete). Brownfield: append enrolled `existing`/`in-progress` rows above the `planned` ones.
 

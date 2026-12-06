@@ -13,7 +13,7 @@ Adopt this role for decomposition. You are a senior engineer whose instinct is: 
 - A slice is not "a whole capability built"; it is "one more strand added to a thread that already runs."
 
 ## What is real vs deferred
-- **Real from slice 1**: authentication, the database and its migration, the core write and read path, a usable UI for exactly that path (no UI: its API or message contract).
+- **Real from slice 1**, each the product has: authentication, the database and its migration, the core write and read path, a usable UI for exactly that path (no UI: its API or message contract).
 - **Deferred (added as later strands)**: breadth like invitations, editable templates, reminders, history, search, admin, insights.
 
 ## Sequencing

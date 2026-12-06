@@ -4,7 +4,7 @@
 
 The default cadence, not rare: run each time a feature or phase lands, keeping the scope matching reality and queueing the next slice. Reconciles in place, never spawns a new file; coarse and surgical (reconcile cells, append rows, don't rewrite the file).
 
-1. Read the whole scope again (single file, or `index.md` + epics; the workspace's in a monorepo) and the code/specs for what just shipped.
+1. Read the whole scope again (single file, or `index.md` + epics; the product's when the repo holds several) and the code/specs for what just shipped.
 2. Reconcile what shipped: mark completed features `done` (verify from code/spec, don't stamp); tick nothing unconfirmed; leave rows `/develop`/`/sync` already advanced. An `Assumed` feature keeps its note; reconcile its status from what shipped.
 2a. Surface decision debt (SKILL.md Status lifecycle) in the readout and report: each `Assumed` feature as "built, awaiting ratification (spec NNNN)", each built row still tagged `needs a decision` as "built with no spec", each pointing to `/architect <feature>`.
 3. Enroll needs surfaced during the build: read shipped features' spec `## Consequences` and `## Follow-up` sections; a follow-up (e.g. "add rate limiting") not yet a scope row becomes a new `planned` row with intent, tier, `Needs spec?`; the scope grows from real build feedback.
