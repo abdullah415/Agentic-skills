@@ -6,7 +6,7 @@ Reference shapes for writing the scope and the completion report. Rules live in 
 - **Clean headings.** A heading is `### <N>. <Feature name>` plus a short status word and short tags **only when they carry real information** (`needs a decision`, a per feature approach override, a workflow tier override like `· GA`). Never a pipe delimited metadata row like `Title | P0 | inherit | …`.
 - **Each fact appears once.** Intent, the definition of done, tasks, and pointers live in the section; the At a glance table is the quick index. Status is shown in the table and beside the heading, and nowhere else.
 - **Only what is set.** No `n/a`, no `inherit`, no empty fields. A pointer line (`spec <n> · code in <path>`) appears **only once those exist**: the spec link added by `/architect` at capture, the code path by `/develop`.
-- **A feature grows a defined shape.** It has a one or two line **intent**, a single **Done when:** line (the acceptance criteria seeds), and **checkbox steps**. A **not yet designed** feature has **one box** (its entry command: `/architect` when it `needs a decision`, else `/develop`, or `/audit` for standards & tooling). **When its spec is captured, `/architect` fills in the built ready shape:** `Design it` (ticked) → `Build it: /develop <feature>` with **2 to 5 milestone sub items rolled up from the spec** → `Verify it: /check verify <feature>` → `Test it: /test <feature>`. **The atomic build tasks stay in the spec's `## Build plan`, never here**. The scope carries only the milestone rollup. The next step is always the first unticked box.
+- **A feature grows a defined shape.** It has a one or two line **intent**, a single **Done when:** line (the acceptance criteria seeds), and **checkbox steps**, which grow per the feature shape lifecycle in `SKILL.md` and the Legend's lifecycle table below (entry box `/audit` for standards & tooling).
 
 ## Single file scope
 
@@ -17,6 +17,7 @@ Reference shapes for writing the scope and the completion report. Rules live in 
 
 **Build approach:** <Tracer Bullet | Skateboard | Facade | Journey> (<one-line principle>).
 **Workflow:** <Prototype | Alpha | Beta | GA> (<what runs after develop, e.g. Beta = check verify, then test>). The project default level of rigor. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build. Any feature can carry its own tag (e.g. `· GA`) to do more or less.
+**Constraints:** <only what the engineer mandated: platform or runtime, existing systems, compliance, deadline>. `/architect` honors these. Omit the line when none.
 
 _These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit: if you already know how to build a feature, use `/develop` and skip `/architect`. You decide when a feature is `done`._
 
@@ -53,8 +54,8 @@ Capture conventions, then install lint, format, and pre-commit enforcement from 
 <!-- DESIGNED: /architect captured spec 0002 and filled in the shape below. The 2 to 5 boxes under
      "Build it" are a ROLLUP of the spec's ## Build plan: every table, column, and policy lives in
      the spec, NOT here. This is what a feature looks like right after its spec is captured. -->
-Core entities every feature builds on: users, teams, memberships, standup entries, template.
-**Done when:** entities and relationships support later slices (reminders, templates, history) without a breaking migration.
+Persistence conventions plus the entities slice 1 needs: users, teams, memberships, standup entries. Later slices add their own.
+**Done when:** slice 1 entities are migrated and live, and the conventions (keys, tenancy, audit fields, migrations) are recorded for later slices to extend.
 - [x] Design it (spec): `/architect data model`
 - [ ] Build it: `/develop data model`
    - [ ] Schema + constraints: tables, keys, unique/check, cascades (AC-1..6)
@@ -111,7 +112,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Approach tag** beside a heading (e.g. `· Facade`) overrides the project default for that feature; no tag = inherits it.
 - **Workflow tier tag** beside a heading (e.g. `· GA`, `· Prototype`) sets that one feature's rigor above or below the project default; no tag inherits the default. It decides the feature's check boxes and each skill's next suggestion.
 - **Workflow** (header line) is the project default, what runs after `/develop`: **Prototype** = nothing (trust develop's own build time self check); **Alpha** = `/check verify`; **Beta** = `/check verify` then `/test`; **GA** = adds a fresh model `/check review` then `/document`. A feature built on an unratified decision (an `Assumed` spec) stays flagged, but that never blocks `done`.
-- **Pointer line** (`spec <n> · code in <path>`): the spec link added by `/architect`, the code path by `/develop`.
+- **Pointer line** (`spec <n> · code in <path>`): the spec link added by `/architect`, the code path by `/develop`. A feature spanning workspaces lists each path: `spec 0007 · code in web/app/booking/, api/Clinic.Api/Booking/`.
 ```
 
 ## Brownfield enrollment
@@ -130,7 +131,7 @@ Partial catalog; finish the remaining pieces via /develop. code in `src/catalog/
 
 ## Large product: epic split
 
-When `scope.md` outgrows a comfortable scan (roughly a dozen plus features across clearly distinct areas), split by epic: **rename `scope.md` to `docs/scope/index.md`** (keep the At a glance table across all epics + a one line status rollup per epic, each linking its file), and **move each area's feature sections out into its own `docs/scope/<epic>.md`**. Promote **on demand**; don't split a small product early. File names are always **semantic** (`scope.md` / `index.md` / `<epic>.md`), never numbered. In a monorepo, each workspace gets its own `docs/scope/<workspace>/` the same way, with a top level `docs/scope/index.md` mapping the workspaces (one line + rollup each).
+When `scope.md` outgrows a comfortable scan (roughly a dozen plus features across clearly distinct areas), split by epic: **rename `scope.md` to `docs/scope/index.md`** (keep the At a glance table across all epics + a one line status rollup per epic, each linking its file), and **move each area's feature sections out into its own `docs/scope/<epic>.md`**. Promote **on demand**; don't split a small product early. File names are always **semantic** (`scope.md` / `index.md` / `<epic>.md`), never numbered. A repo holding several independent products gives each its own `docs/scope/<product>/` the same way, with a top level `docs/scope/index.md` mapping the products (one line + rollup each).
 
 ## Completion report block
 
@@ -141,7 +142,7 @@ Lead with what the pass produced and the first step; the approach, tier, and ful
 
 **<N> features planned (<M> already on the scope, <K> deferred), build approach <name>, workflow <tier>.**
 Next: /clear, then <the first unticked box, usually `/architect <first feature>`, or `/audit` if a brownfield repo has no root AGENTS.md>
-Heads up: <a feature bumped to a higher tier, a `needs a decision` foundation, or a genuine risk>   (omit if none)
+Heads up: <decision debt (count + features), a feature bumped to a higher tier, a `needs a decision` foundation, or a genuine risk>   (omit if none)
 Scope written to <docs/scope/scope.md>.
 ```
 
