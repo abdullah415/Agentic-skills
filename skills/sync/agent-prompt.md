@@ -44,7 +44,7 @@ ROOT_AGENTS_MD
 
 SPEC_PATHS
 
-## Feature scope for the relevant workspace(s) the diff touches, NOT all of docs/scope/ (you may RECONCILE status only, never add/remove/reorder features)
+## Feature scope for the feature(s) the diff touches, NOT all of docs/scope/ (you may RECONCILE status only, never add/remove/reorder features)
 
 SCOPE_PATH_OR_NONE
 
@@ -86,7 +86,7 @@ What `/sync` does with them: reconcile, one line at a time.
 `/sync` never restructures root or creates it; that is `/audit`'s job (see the Boundaries table in `SKILL.md`).
 
 **Agent Skill and MCP records:** if `INSTALLED_SKILLS_OR_NONE`, `MCP_SERVERS_OR_NONE`, or `DECLINED_TOOLS_OR_NONE` is not `none`, record it surgically in the most specific relevant AGENTS.md:
-- Project wide tools (framework, ORM, styling, core DB, hosting, test runner) belong in root AGENTS.md.
+- Project wide tools (framework, ORM, styling, core DB, hosting, test runner) belong in root AGENTS.md; in a repo of several workspaces, a tool one workspace uses belongs in that workspace's AGENTS.md.
 - Area specific tools (payments, auth, email, uploads, search, queues) belong in that area's nested AGENTS.md when one exists; otherwise add a short root note and flag the area under `CONTEXT_GAPS`.
 - An installed skill goes in the `## Agent skills` section as its own bullet so only needed skills load: `- [<skill>](<skills-dir>/<skill>/): `<owner>/<repo>`, <what it covers>`, using the project's real skills dir (`.claude/skills/`, `.agents/skills/`, or `skills/`, never a hardcoded Claude only path, since every tool reads this file) and keeping the registry source `<owner>/<repo>` as the tool agnostic identity. Create the `## Agent skills` section if the doc lacks one (append near the end, before `## Context files` in root); never fold skills back into a single dense line of names.
 - A declined tool and a connected/recommended MCP server stay compact lines in that section (they have nothing to load): `Declined: <tool>` · `MCP servers: <server> (connected|recommended)`.
@@ -149,7 +149,7 @@ Be **strict**, noise erodes trust. Read a spec only if the changed paths plausib
 
 ### 6. Reconcile the feature scope (only if SCOPE_PATH_OR_NONE is a path)
 
-**Scope:** only the scope file(s) you were handed. Never hunt for or reconcile other files under `docs/scope/`; one workspace's change does not license editing another's.
+**Scope:** only the scope file(s) you were handed. Never hunt for or reconcile other files under `docs/scope/`; one product's (or, in an existing per workspace layout, one workspace's) change does not license editing another's scope.
 
 You are the **universal sub task reconciler**: `/develop` ticks its own sub tasks; `/test`, `/audit`, and `/sync` sub tasks have no one else. For **every feature the diff touched**, evaluate each of its sub tasks again against repo evidence (not just what this diff added) and tick the genuinely complete ones: the diff picks *which features* to check again, the repo state decides *which sub tasks are done*. Look directly with Read/Bash/Grep/Glob.
 
@@ -171,7 +171,7 @@ Evidence per sub task type (tick `[ ]` → `[x]` when the evidence is clearly pr
 Then update the feature's **status**, in the `At-a-glance` table AND beside its heading: keep it `in-progress` while a box the feature actually has (`Build it` + its milestones, plus `Verify it` / `Test it` when the tier includes them) is still unticked; set `done` once all of the feature's present boxes are ticked. Never downgrade a feature the engineer already marked `done` (a step they chose to skip is recorded as skipped, not a reason to reopen it).
 
 - **Strictly status only.** Never add, remove, rename, or reorder features or checkboxes (that's /scope's). Skip `existing` and `dropped` features entirely. Never invent a feature for code that has no section; if shipped code clearly matches no feature, note "unmapped: <area>, run /scope to enroll this off plan work" under `SCOPE_RECONCILED`.
-- **Attribution across features and workspaces.** Only tick a sub task when the file→feature mapping is **unambiguous** (the file lives in that feature's code area and matches that sub task). In a monorepo, a changed file's **workspace** (`apps/<x>/…`) selects the scope to update, `docs/scope/<x>/`; never tick a feature in the wrong workspace's scope. If an area maps to more than one feature, do not guess; note `ambiguous: <area> → <featureA> / <featureB>` under `SCOPE_RECONCILED`.
+- **Attribution across features and workspaces.** Only tick a sub task when the file→feature mapping is **unambiguous** (the file lives in that feature's code area and matches that sub task). A feature may span workspaces (frontend, API, services): its code area lists each, and a changed file in any of them maps to it. Only in an existing per workspace layout does a changed file's **workspace** (`apps/<x>/…`) select `docs/scope/<x>/`; never tick a feature in another product's or workspace's scope. If an area maps to more than one feature, do not guess; note `ambiguous: <area> → <featureA> / <featureB>` under `SCOPE_RECONCILED`.
 - **Idempotent**: a box already `[x]` stays `[x]`; running it again changes nothing.
 - **Conservative**: tick only on clearly present evidence; when unsure, leave it.
 - **Git**: if root `AGENTS.md` `## Git` says `integration: on` and `commit` is not `manual`, offer to commit the reconciliation with a one line subject (`chore(sync): reconcile docs`) plus the `Co-Authored-By` trailer; never push.

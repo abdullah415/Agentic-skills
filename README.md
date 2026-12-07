@@ -92,10 +92,10 @@ When: to start a new product or plan the next slice. Greenfield: run it first. B
 When: brownfield, run it first. Greenfield, run it after the stack is chosen and the project is scaffolded. Monorepo: gives each workspace its own nested AGENTS.md.
 
 **architect**: Runs a deep design conversation and writes the decision as a build spec.
-When: a load bearing choice is unmade (a stack, a data model, a provider, a page design), or `/develop` says a decision is owed. Greenfield: it decides the stack first. Monorepo: reads the target workspace's stack.
+When: a load bearing choice is unmade (a stack, a data model, a provider, a page design), or `/develop` says a decision is owed. Greenfield: it decides the stack first. Monorepo: reads each touched workspace's stack.
 
 **develop**: Builds a feature, UI or backend, from its spec, runs migrations, and advances the scope.
-When: after the decision exists. It gates to `/architect` if a design is owed. Monorepo: builds inside the target workspace using its commands.
+When: after the decision exists. It gates to `/architect` if a design is owed. Monorepo: builds inside each workspace the feature touches, using its commands.
 
 **check**: Confirms a change before merge, in two modes.
 When: `/check verify` after `/develop` to run the real app and prove the feature works against the spec; `/check review` before a PR for a senior review on a different model than wrote the code. Any project type.
@@ -107,7 +107,7 @@ When: after building a feature or fixing a bug. Monorepo: resolves the framework
 When: a finished change needs writing up. Any project type.
 
 **sync**: Reconciles AGENTS.md, the scope, and spec statuses to what the repo now shows.
-When: the last step around merge. Monorepo: reconciles the right workspace.
+When: the last step around merge. Monorepo: reconciles the product's scope (or the workspace's, in an existing per workspace layout).
 
 **debug**: Runs a disciplined root cause loop and hands a regression test to `/test`.
 When: anytime something is failing, throwing, or behaving wrong. Not tied to project type.
