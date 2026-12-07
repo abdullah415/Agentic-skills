@@ -101,7 +101,7 @@ When: after the decision exists. It gates to `/architect` if a design is owed. M
 When: `/check verify` after `/develop` to run the real app and prove the feature works against the spec; `/check review` before a PR for a senior review on a different model than wrote the code. Any project type.
 
 **test**: Writes a senior test suite for your uncommitted change and saves your framework choice.
-When: after building a feature or fixing a bug. Monorepo: resolves the framework per package.
+When: after building a feature or fixing a bug. Monorepo: resolves the framework per package. Known gap (deferred to a dedicated review of `test`): packages are found through `package.json` and JavaScript tooling, so a .NET or other non JavaScript workspace in a mixed repo is not yet supported.
 
 **document**: Writes the human facing prose (PR, changelog, release note, postmortem) from the real diff.
 When: a finished change needs writing up. Any project type.

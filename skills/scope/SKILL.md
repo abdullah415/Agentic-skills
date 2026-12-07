@@ -71,7 +71,7 @@ Any Agent Skills client on macOS, Linux, Windows. Detection snippets are POSIX r
 
 ### Step 0: Infer intent & idea check
 
-No subcommand. First check whether a scope exists under `docs/scope/` (or `.workflow/scope/` if that is the artifact base), then infer:
+No subcommand. First check whether a scope exists under `docs/scope/` (or `.workflow/scope/` if that is the artifact base). Several scopes (`docs/scope/<product>/` per product, or an existing per workspace layout, mapped by `docs/scope/index.md`) → resolve the target scope first, for every behavior: infer it from the argument (a named product, or a feature that clearly belongs to one) or the files you are working in; ambiguous → a panel of the scopes, one recommended with a one line why. Work in that scope only, and after writing update its rollup line in `docs/scope/index.md`. Then infer:
 - Scope exists + no argument (or running again, described as "reconcile / what's next") → replan behavior (`modes/replan.md`).
 - Scope exists + argument names a single feature → add behavior (`modes/add.md`).
 - No scope yet + a product sized idea, or scoping the next slice (including brownfield) → plan behavior, below.
