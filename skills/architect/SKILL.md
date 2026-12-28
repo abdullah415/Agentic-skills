@@ -93,9 +93,24 @@ Spec files, created or updated by this skill only (one exception: `/develop`'s `
   - Optional `verify.md`, and umbrella children as flat `NNNN-<child>.md`, each complete enough to build from with a short inline rationale. Promote a child to its own directory only when it grows heavy.
 - **One narrow exception into the scope:** after Accept, link the matching feature and give it the ready to build shape (`internal/after-subagent.md`). Atomic tasks stay in the spec.
 
-**Artifact base.** Specs live under `docs/`. If `docs/` is a published docs site (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, or Nextra detected), use `.workflow/` instead (`.workflow/specs/`). Always follow whichever base already exists (paths here assume `docs/`).
+**Artifact base**: `docs/` or `.workflow/`, per *Project context* (paths here assume `docs/`).
 
 ---
+
+## Project context
+
+<!-- PROJECT-CONTEXT:START (identical in /scope, /audit and /architect; edit all or none) -->
+**Work from the project, not the folder this session opened in.**
+- **Repository root**: `git rev-parse --show-toplevel`. No Git → the topmost parent still holding project files; unsure → ask. Paths here start there. List files with `git -C "<root>" ls-files --cached --others --exclude-standard`, and check for ignored context files and `.workflow/` directly.
+- **Product and area**: the scope, its `code in` paths and the engineer's words decide them, never the current folder. Only an area the engineer names narrows the run, and shared context still applies to it.
+- **Records**: `docs/scope/` and `docs/specs/`, or both under `.workflow/` when `docs/` is a published site (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, Nextra). Existing records win, wherever they are. Two sets conflict → show both and ask, never start another.
+- **Installed skills** (`.claude/skills/`, `.agents/skills/`) are tools, not source, dependencies or workspaces.
+- **Context files**, at the root and in each folder down to the touched area: `AGENTS.md`, `AGENTS.override.md` (Codex reads it instead of its sibling `AGENTS.md`, other agents skip it), and a `CLAUDE.md` or `.claude/CLAUDE.md` with its own content. Open them yourself, agents load different ones. An import is `@path` outside code formatting, or a symlink, never a Markdown link: follow it from its file, once, inside the repository; outside → name it and ask. No `AGENTS.md` → that `CLAUDE.md` is the context, and only `/audit` may offer to move it.
+- **They disagree** on something this run needs → show both with paths and ask. Your agent's own instruction order still binds you. Never merge them, or copy personal files (`CLAUDE.local.md`, your home folder) into shared ones.
+- **Secrets**: before opening any of these, imports too, search it for credential assignments, token prefixes, URLs with a password and private key headers. Let only line numbers out, then read around the hits. No value goes into output, a file or a brief.
+<!-- PROJECT-CONTEXT:END -->
+
+The *Secrets* step in pre-flight is the full procedure for that last point.
 
 ## Portability (any OS, any agent)
 
@@ -135,7 +150,7 @@ Wait for the answer; use it as the design topic.
 
 **Secrets: before you open, search or delegate anything.** Listing paths is always safe; showing contents is not, and whatever a command prints is already exposed.
 - **Files that hold values** (`.env*`, `appsettings*.json`, `local.settings.json`, `NuGet.config`, `.npmrc`, compose and CI files, their equivalents elsewhere): keep them out of bulk reads and broad searches. Prefer a template. Otherwise print key names only, cut at the `=` or `:` (`grep -noE '"[^"]+" *:' appsettings.json`), then only the value of a named key you know is harmless and need (an authority, an image, a pipeline step), never a line or section around it: one line can hold several values. Never open a private key or certificate.
-- **Context, specs and other docs** (`AGENTS.md` too) can hold them. Before the first read, find the lines that hold something shaped like a value, and let only their numbers out:
+- **Context, specs and other docs** (`AGENTS.md` and every file it or a `CLAUDE.md` imports) can hold them. Before the first read, find the lines that hold something shaped like a value, and let only their numbers out:
   ```sh
   P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([^a-z0-9(]*[:=]|[^a-z0-9(]+(is +)?[^ ]*[0-9])|token(_[a-z0-9_]+)?[^a-z0-9(]*[:=]|(api|access|auth) ?token +(is +)?[^ ]*[0-9]|authorization[^a-z0-9]*[:=]|(bearer|basic) +([^ ]*[0-9_=]|[^ ]{16})|://[^ ]*@|eyJ[a-z0-9_-]{10}|private key'
   grep -niE "$P" "$FILE" | cut -d: -f1             # never the match itself
@@ -157,7 +172,7 @@ Wait for the answer; use it as the design topic.
 - *Overlap*: an existing spec covers the same decision and the request does not say which operation it wants → panel: "I found an existing spec that may overlap: `[path]`, [title]. How should I treat this?" with **New decision** · **Update it in place** · **Supersede it**. Recommend Update when the decision stands and details change, Supersede when the decision itself is overturned, New when it is only adjacent. Its status is `Assumed` → no panel, this is a ratify.
 
 **Evidence about the system**, cheapest first, stopping once the topic's decisions are covered:
-1. Root `AGENTS.md` and the nested one for each area or workspace this topic touches. Open them yourself: agents differ in what they load on their own. No `AGENTS.md` → a `CLAUDE.md` with its own content is the context; an `@path` line in it means read that file too.
+1. The context files for the root and each area or workspace this topic touches, per *Project context*.
 2. Manifests, entry points and contracts of those workspaces only. JavaScript: `package.json`, workspace and framework config. .NET: `*.sln`/`*.slnx`, `*.csproj`/`*.fsproj` (SDK, `OutputType`, `TargetFramework(s)`, `ProjectReference`, `PackageReference`), `Directory.Build.*`, `Directory.Packages.props`, `Program.cs`/`Startup.cs` (registration, endpoints, hosted services); `global.json` picks the SDK that builds, `TargetFramework` what the app runs on. Others: their equivalents. Also OpenAPI, GraphQL, proto or event schemas, migrations, CI (`.github/workflows/`, `azure-pipelines.yml`), Docker and compose.
 3. The few source files the decision depends on, through a `scout` when that is a lot of reading.
 
@@ -172,7 +187,7 @@ Wait for the answer; use it as the design topic.
 - **Journey**: one user or business path finished, every state included, before the next.
 - A project specific variant: reason from its stated principle.
 
-**Community skills** come from the `## Agent skills` section of root and nested `AGENTS.md`, never a hardcoded name table. Pick only those relevant to this feature and open one on demand while writing, only if it shapes the decision. Installed and relevant but not listed there → use it and flag it in `## Follow-up`. Workflow skills (`audit`, `architect`, `scope`, `develop`, `check`, `test`, `document`, `debug`, `sync`) are never community skills.
+**Community skills** come from the `## Agent skills` section of root and nested `AGENTS.md`, never a hardcoded name table. Pick only those relevant to this feature and open one on demand while writing, only if it shapes the decision. Installed and relevant but not listed there → use it and flag it in `## Follow-up`. Listed but not on disk where your agent reads it → you do not have it: rely on the convention the files state, and say so when it matters. The same goes for a server recorded as connected for another agent. Workflow skills (`audit`, `architect`, `scope`, `develop`, `check`, `test`, `document`, `debug`, `sync`) are never community skills.
 
 ---
 

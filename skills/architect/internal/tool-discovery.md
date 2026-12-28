@@ -2,7 +2,11 @@
 
 Read this only when the conversation settles one or more **new** tools (a framework, database, auth library, provider, and so on).
 
-**Leave out what is already answered**: skills on disk, connected servers, and tools listed as installed or declined in `AGENTS.md` or in an `Agent extensions:` line of a spec in `$SPEC_DIR`. Nothing left → skip this file. A postponed tool may be offered again.
+**Leave out what is already answered.** Nothing left → skip this file.
+
+- **An answer counts only where it governs**: `AGENTS.md` at the root or in a touched area, or the `Agent extensions:` line of a spec that governs this product and workspace: one its scope links, or one that is `Accepted`, `In Progress` or `Assumed`. Never one that is `Superseded`, `Not adopted`, an unlinked `Proposed` draft, a child its umbrella does not list, or another product's.
+- **Declined** there → leave it out. **Postponed** → may be offered again.
+- **Installed or connected** there is a record, not proof. Check the skill is on disk where each target agent reads it, and the server's tools are available to you. A skill missing for one target only → offer the same skill for it, no new search. Gone everywhere → treat it as unanswered. A server recorded for another agent → `unverified` for you, mention it only if the design needs it.
 
 ## Step 1: Ask first (the consent gate)
 
@@ -37,14 +41,20 @@ One Agent Skills panel allowing several picks: "Install relevant Agent Skills fo
 
 ## Step 4: Act on the pick
 
-Install each picked skill by name: `npx skills add <owner>/<repo> --skill <skill> -a <agent> -y`. Without `--skill`, `-y` can pull in every skill in that repo. `-a` names each agent this project uses, one flag each (`-a claude-code -a codex`): yours, plus any whose skills folder the repo already has or the engineer mentions. No `npx` → give the engineer the command and record it as postponed. Connecting an MCP server is their step, once per agent (command in *Portability*), so point them there.
+<!-- INSTALL-TARGET:START (identical in /architect and /audit; edit both or neither) -->
+**Which agents get it.** Settle this only when something is about to be installed. First match wins: this request names them; the entries under `## Agent skills` or a governing `Agent extensions:` line agree on them; the project's docs say which agents the team uses; else ask once: "Which coding agents should these extensions be available to?" `Claude Code` · `Codex` · `Both` · another one. Recommend `Both` when the project's files show work in both, else the agent you are. A skills folder alone proves nothing, installers create and leave them. Never widen one agent's choice to another. No answer → install nothing, record it as postponed.
+
+**Install** each pick from the repository root: `npx skills add <owner>/<repo> --skill <skill> -a <agent> -y`, one `-a` per agent (`-a claude-code -a codex`), never `-g` unless asked. Without `--skill` every skill in that repo comes along. Then check it is on disk where each agent reads it.
+<!-- INSTALL-TARGET:END -->
+
+No `npx` → give the engineer the command and record it as postponed. Connecting an MCP server is their step, once per agent (command in *Portability*), so point them there.
 
 ## Step 5: Record
 
 `AGENTS.md` may not exist yet, and `/audit` and `/sync` own it, so the spec carries the answer. Add one line to `## Follow-up`, only the parts that apply:
 
 ```markdown
-- [ ] Agent extensions: installed `<skill>` (`<owner>/<repo>`, `<skills-dir>/<skill>/`) · declined <tool> · postponed <tool> · MCP recommended, not connected: <server> · MCP connected: <server> (<agent>)
+- [ ] Agent extensions: installed `<skill>` (`<owner>/<repo>`, `<skills-dir>/<skill>/`, <agents>) · declined <tool> · postponed <tool> · MCP recommended, not connected: <server> · MCP connected: <server> (<agent>)
 ```
 
-`installed` only when the skill is on disk, `connected` only when its tools are available to you. `declined` means don't offer again; a skipped panel or `Not now, later` is `postponed`. Installed skills that shaped the design also go in **Implementation skills**.
+`installed` only when the skill is on disk, with each agent it was installed for (and its folder, when they differ). `connected` only when its tools are available to you, naming only your agent. Never a key, token or connection value. `declined` means don't offer again; a skipped panel or `Not now, later` is `postponed`. Installed skills that shaped the design also go in **Implementation skills**.

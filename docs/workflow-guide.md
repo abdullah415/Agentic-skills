@@ -30,7 +30,7 @@ There are nine. You run only the ones a change needs, in whatever order fits.
 
 Everything the workflow knows is written into files in your repo. This is the whole idea. A chat can end, a session can be cleared, a teammate can pull the branch, and the knowledge is still there because it was never trapped in a conversation. There are four kinds of file, and each one has a clear life.
 
-**The context files, named `AGENTS.md`.** These describe how your project actually works, its stack, its commands, its conventions. They are written in plain text that any coding agent can read. On a project that uses Claude Code there is also a tiny `CLAUDE.md` that does nothing but point at `AGENTS.md`, so there is only ever one real source and no copy to drift.
+**The context files, named `AGENTS.md`.** These describe how your project actually works, its stack, its commands, its conventions. They are written in plain text that any coding agent can read. Beside it there is a tiny `CLAUDE.md` that imports `AGENTS.md` for Claude Code, so there is only ever one real source and no copy to drift. If your `CLAUDE.md` has instructions of its own, they stay. When two context files disagree on something that matters to the work, `scope`, `audit` and `architect` show you both and ask.
 
 The key idea is that these files nest. There is one at the root of the project for rules that apply everywhere. There can be more inside folders for rules that apply only to that area. For example a project might have a root `AGENTS.md` and also a `src/payments/AGENTS.md` that records rules only the payments code follows. When a skill works on the payments code, it reads the nearest one, so it sees both the project wide rules and the local ones. `audit` creates these files. Every other skill reads them. `sync` keeps them current as the code changes. No skill guesses your conventions when a context file already states them.
 
@@ -241,14 +241,12 @@ The limits matter as much as the features.
 
 ## Getting started
 
-Install with `npx skills`. Pick the line for your agent.
+Install with `npx skills` from your project's root folder. Keep only the `-a` for the agent you use, or both.
 
 ```bash
-# Claude Code, installs into .claude/skills, then restart Claude Code
-npx skills@latest add JavaScript-Mastery-Pro/skills -a claude-code
-
-# Generic .agents/skills, read by Codex and other agents
-npx skills@latest add JavaScript-Mastery-Pro/skills
+npx skills@latest add abdullah415/Agentic-skills -p --skill "*" -a claude-code -a codex
 ```
 
-Commit the installed skills folder so your whole team shares the same workflow. For a brand new product start at stage 1 above. For an existing codebase run `audit` first so every skill understands your project, then plan the next slice with `scope` and follow the same loop. For a bug, go straight to `debug`. For a tiny change, run just `develop` and then `check` in verify mode.
+Then call a skill with a slash in Claude Code (`/scope`) and a dollar sign in Codex (`$scope`). Commands inside scope and spec files always keep the slash form, whichever agent wrote them. The [README](../README.md#install) covers single skills, updates, and how to check that an older personal copy is not the one running.
+
+Commit the installed skills folders and `skills-lock.json` so your whole team shares the same workflow. For a brand new product start at stage 1 above. For an existing codebase run `audit` first so every skill understands your project, then plan the next slice with `scope` and follow the same loop. For a bug, go straight to `debug`. For a tiny change, run just `develop` and then `check` in verify mode.

@@ -6,7 +6,7 @@ Reference shapes for writing the scope and the completion report. Rules live in 
 - **Clean headings.** A heading is `### <N>. <Feature name>` plus a short status word and short tags **only when they carry real information** (`needs a decision`, a per feature approach override, a workflow tier override like `· GA`). Never a pipe delimited metadata row like `Title | P0 | inherit | …`.
 - **Each fact appears once.** Intent, the definition of done, tasks, and pointers live in the section; the At a glance table is the quick index. Status is shown in the table and beside the heading, and nowhere else.
 - **Only what is set.** No `n/a`, no `inherit`, no empty fields. A pointer line (`spec <n> · code in <path>`) appears **only once those exist**: the spec link added by `/architect` at capture, the code path by `/develop`.
-- **Feature shape** follows `SKILL.md` and the Legend below: one or two lines of intent, one `Done when:` line (acceptance seeds) and checkbox steps.
+- **Feature shape** (see the Legend below): one or two lines of intent, one `Done when:` line (acceptance seeds) and checkbox steps.
 
 ## Single file scope
 
@@ -134,17 +134,17 @@ When to split: `SKILL.md` File shape. Rename `scope.md` to `index.md` in the res
 
 ## Completion report block
 
-Lead with results and the first step per `docs/conventions.md`. Follow the active mode’s priorities and reporting rules. Omit empty optional lines.
+Lead with results and the first step. Follow the active mode’s priorities and reporting rules. Omit empty optional lines.
 
 ```
 ## /scope <plan | replan | add> · <product, one line>
 
 **<N> features planned (<M> already on the scope, <K> deferred), build approach <name>, workflow <tier>.**
-Next: /clear, then <recommended action from the first relevant unchecked box>.
+Next: <fresh session>, then <recommended action from the first relevant unchecked box, in your agent's command form>.
 Parallel work: <independent ready features>.
 Blocked: <features and unmet dependencies>.
 Heads up: <decision debt count, features and resolution commands, metadata mismatches, tier changes, foundations needing decisions, or risks>.
 Scope written to <resolved scope file or index path>.
 ```
 
-_Context hygiene: the scope, the specs, and `AGENTS.md` are the durable state, so the workflow hands off through files, not the chat. Advise `/clear` between units (after `/scope`, after each `/architect`, between features) and `/compact` mid unit if one run gets long. On Claude Code use `/clear` / `/compact`; use your agent's fresh session equivalent elsewhere._
+_Context hygiene: the scope, specs and `AGENTS.md` carry the state, so any agent can continue. Advise a fresh session between units (`/clear` in Claude Code and Codex, else a new chat) and `/compact`, where it exists, if one run gets long._

@@ -2,7 +2,7 @@
 
 ### Step 1: Locate the scope; greenfield / brownfield / monorepo
 
-Light scan: skip dependencies and generated output (`node_modules/`, `.git/`, `.vs/`, `obj/`, `TestResults/`, generated `bin/`). Inspect source (e.g. `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.py`, `.go`, `.rs`, `.cs`, `.fs`, `.razor`), manifests/config (`package.json`, `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`), root `AGENTS.md` and existing scopes. Preserve established foundations and scope layouts. Judge maturity by implemented behavior, not starter code, manifests or planning history.
+Light scan: skip dependencies and generated output (`node_modules/`, `.git/`, `.vs/`, `obj/`, `TestResults/`, generated `bin/`). Inspect source (e.g. `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.py`, `.go`, `.rs`, `.cs`, `.fs`, `.razor`), manifests/config (`package.json`, `*.sln`, `*.slnx`, `*.csproj`, `*.fsproj`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`), the context files and existing scopes. Preserve established foundations and scope layouts. Judge maturity by implemented behavior, not starter code, manifests or planning history.
 
 One product keeps one scope across layers, services and apps. A layered .NET API (`Domain`/`Application`/`Infrastructure`/`*.Tests`) alone is not a monorepo. Before Step 2 read just the applicable routes:
 
@@ -61,7 +61,7 @@ Use the two ordered checkboxes per foundation for stack and tooling in `scope-te
 Recommend from intended use, product risk, and the size and risk of the feature mix. At every tier unresolved load-bearing decisions need `/architect` or an `Assumed` spec. Finalize overrides after the engineer picks the default.
 
 - **Workflow** panel: "How much workflow do you want by default? Risky features can use a higher tier. Decisions still go to /architect."
-- Show each tier's stages after `/develop`, suggested completion point (see `SKILL.md`) and fit. Recommend one with a reason.
+- Show each tier's stages after `/develop`, suggested completion point (Legend in `scope-template.md`) and fit. Recommend one with a reason.
   - `Prototype`: throwaway prototypes, experiments, personal one offs; `/develop` suggests `done` after self-check. Only the engineer confirms.
   - `Alpha`: low risk products and internal tools you still want proven.
   - `Beta`: most real products, internal services with consumers.
@@ -77,14 +77,14 @@ Update in place: append next free IDs, sharpen intent/seeds, preserve statuses e
 
 ### Step 6b: References consent (one panel, covers sources AND links)
 
-Ask once and record the level. **References** panel: "Include sources for recommendations? Reasoning stays either way. Verified links cost extra tokens for a subagent to search and fetch official docs and standards."
+Ask once and record the level. **References** panel: "Include sources for recommendations? Reasoning stays either way. Verified links cost extra tokens to search and fetch official docs and standards."
 
 - **No references, keep it clean (recommended)** or unanswered: retain intent and reasoning, omit `(basis: …)` and `## References`.
-- **Sources only**: give each recommendation the engineer didn't dictate (phasing, order, capabilities, spec flags, tiers) a short `(basis: …)` naming a project source (`AGENTS.md`, spec, stack) or practice (vertical slices, foundations first, costly data model changes). Under `## References` list verifiable *Project sources* and named *Practices & standards*. No links, web requests or subagent.
-- **Sources plus web verified links**: include the same named sources and bases, then verify links once. Without web tools or subagents fall back to Sources only.
+- **Sources only**: give each recommendation the engineer didn't dictate (phasing, order, capabilities, spec flags, tiers) a short `(basis: …)` naming a project source (`AGENTS.md`, spec, stack) or practice (vertical slices, foundations first, costly data model changes). Under `## References` list verifiable *Project sources* and named *Practices & standards*. No links or web requests.
+- **Sources plus web verified links**: include the same named sources and bases, then verify links once. No web access → Sources only, and say the links could not be verified.
 
-For verified links use a read-only researcher (Claude Code: `researcher` pins `haiku`, otherwise explicitly set the cheapest tier, never inherit). Description: "Scope: verify reference links". Tools: `Read`, `WebSearch`, `WebFetch` only. Supply recommendations and candidate sources. Check each load-bearing basis. Search and fetch useful canonical docs, practices or standards to verify existence and support for claims. Return only verified titles and URLs or "none verified". Main thread alone writes the *Links* group from that result. Never invent or refetch links. They are for human readers.
+Verify through a web helper (*Portability* in `SKILL.md`), or with your own web tools when there is none. Max 5 searches and 8 fetched pages. Supply recommendations and candidate sources. Check each load-bearing basis. Search and fetch useful canonical docs, practices or standards to verify existence and support for claims. Return only verified titles and URLs or "none verified". Main thread alone writes the *Links* group from that result. Never invent or refetch links. They are for human readers.
 
 ### Step 7: Report and hand off
 
-Print the completion report using the `## /scope complete` block in `scope-template.md`, filled with this run's specifics. `/scope` does not run `/architect` or `/develop` for you; it hands you the ordered, coarse, weighted list to walk feature by feature (architect the `Needs spec: yes` ones, then build).
+Print the completion report using the `## /scope complete` block in `scope-template.md`, filled with this run's specifics. `/scope` never runs `/architect` or `/develop` itself.
