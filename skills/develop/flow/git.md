@@ -35,8 +35,9 @@ Settings: `integration`, `branch prefix` (default `feat/`), `commit` (`per-miles
 - `end-of-build` → one commit when the build lands.
 - `manual` → never stage or commit; the engineer does.
 
-**Stage by name.** `git add -- <file> …` for files this work created or changed, its scope and spec ticks included. Never `git add .`, `-A` or `commit -a`. Leave out secrets, env files, build output (`node_modules`, `bin/`, `obj/`, `.next`) and config you did not mean to change.
-Compare with the list you kept, then per file:
+**Before staging**, compare with the list you kept. Other edits present, even in the same file → inspect active commit hooks (configured hooks and `git rev-parse --git-path hooks`) and the tools they call. A formatter might stage a whole file. If a hook could include unrelated edits or you cannot tell, stop before staging and ask. Never bypass a hook.
+
+**Stage by name.** Include your scope and spec ticks. Never `git add .`, `-A` or `commit -a`. Leave out secrets, env files, build output (`node_modules`, `bin/`, `obj/`, `.next`) and config you did not mean to change.
 
 | The file | Nothing staged by others | Others' work is staged |
 |---|---|---|
@@ -47,6 +48,7 @@ Compare with the list you kept, then per file:
 - **`git commit -- <file>` takes the whole file from the working tree, not what you staged.** Never use it, or `git add`, on a mixed file. A file that is partly staged is mixed.
 - **Right before the commit** look again: `git status --porcelain`, then `git diff --cached` (`git diff HEAD -- <files>` for a commit by path), scanned first (*Scan first* in `SKILL.md`). Something in it is not yours, or a file changed since you last read it → don't commit, ask. Never unstage or stash their work to make room.
 - A hook fails → report it, fix only what is yours.
+- **After committing**, scan then compare `git show --format= HEAD` with the approved changes and check the remaining staged and unstaged edits. Any mismatch → stop, report it and ask before rewriting history.
 
 **Message**: a one line Conventional Commit subject, no prose body (the why lives in the spec and the PR), unless the project has its own convention. Type from the work (`feat`, `fix`, `refactor`, `test`, `chore`), optional scope, imperative summary: `feat(auth): add session persistence`.
 

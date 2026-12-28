@@ -41,9 +41,11 @@ Run each tool with the project's own command: lint, format check, typecheck or b
 
 ## 5. Record and report
 
-- Tick `Install the tooling` only when every approved `install` line of the product, shared ones included, is in place and ran. A single workspace run, or something pending or failed → leave it open. A box already ticked stays ticked. Either way update the evidence note per workspace: replace the entry of what you ran, keep the others. A `planned` feature → `in-progress`, `done` stays `done`; both boxes ticked → offer `done`.
+- Exclude test runners. Keep existing ticks. Tick `Install the tooling` only when at least one install was approved, the run covers the whole product, every approved `install` line including shared ones is in place and ran, and nothing is pending or failed.
+- No approved installs across the product → leave an open box unticked and note why nothing ran. If the choices are settled, offer to skip the open step. Record a skip only on the engineer's yes.
+- Update the evidence note per workspace. Replace only the entries you checked. A `planned` feature → `in-progress`, `done` stays `done`. Both boxes ticked → offer `done`.
 - `AGENTS.md` stays as it is. For each `install` line that is now true, give the engineer the exact line to put there, in their file: `- TypeScript strict: configured, keep`. An old line does no harm: this skill and `/audit` go by the config and the evidence note.
-- **Next**: the `/audit` box still open although its choices are recorded → `/scope`, which reconciles it. Not `/audit` again. Else the next unticked box.
+- **Next**: the `/audit` box still open although its choices are recorded → `/scope` to reconcile it. Otherwise suggest the next actionable box. No approved installs → never suggest repeating this run.
 
 ```
 **Tooling for <workspaces>: <N> configured, <what ran and its result>.**
