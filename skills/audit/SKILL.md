@@ -129,7 +129,7 @@ If a file you were cleared to write is missing or empty, say so and write it aga
 
 **Next step** (a suggestion, never a gate). Read the product's scope and `## Tooling` as now written, at root and in every workspace. First match wins:
 
-1. Project tooling marked `install` → `/develop tooling`, naming the workspaces. No scaffold yet → that first. A test runner never counts.
-2. Tooling still open (`undecided`, expected by the scope but never decided, or decided but not written because it was declined or blocked) → name it, then the first scope step that does not depend on it.
+1. An `install` line still open, checked against the real config (*Is an `install` line still open?* in `agent-prompt.md`) → `/develop tooling`, naming the workspaces. No scaffold yet → that first. A test runner never counts.
+2. Tooling still open (`undecided`, expected but never decided, or decided but writing was declined or blocked) → name it and suggest the first independent scope step. None → state the pending decision. Never suggest `/audit` again.
 3. Nothing to install, but the scope's audit or tooling box is still open → `/scope` to reconcile it. Say what is configured, deferred or declined.
-4. Otherwise → the scope's next unticked box. No scope → `/scope` to plan, or `/develop <change>` for a single change.
+4. Otherwise → the scope's next unticked box. All boxes settled → say no steps remain and offer `/scope` for the next slice. No scope → `/scope` to plan, or `/develop <change>` for a single change.

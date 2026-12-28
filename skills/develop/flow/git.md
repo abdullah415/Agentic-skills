@@ -1,34 +1,61 @@
-# Develop: git handling (read only when git integration is on)
+# Develop: git handling
 
-Read this only when the nearest `AGENTS.md` `## Git` block says `integration: on`. Absent or `off` → do no active git; the engineer manages branches and commits, and the read only freshness checks still apply. Git is the one hard dependency; skip silently if there is no repo.
+Read this when the nearest `AGENTS.md` `## Git` block says `integration: on`, or the engineer asked for a git action. **Integration `off` or absent** → do only the exact action they asked for, under the same safety rules, and nothing else.
 
-Read the setting: `integration`, `branch prefix` (default `feat/`), `commit` (`per-milestone` default, `end-of-build`, or `manual`). Local ops (branch, commit) are offers with a recommendation; **push and PR always confirm** (outward) and PR is `/document`'s job, not this skill's.
+Settings: `integration`, `branch prefix` (default `feat/`), `commit` (`per-milestone` default, `end-of-build`, or `manual`). What the engineer says now wins over them. Branches and commits are offers with a recommendation. No answer → the operation does not happen, and nothing that depends on it does either. **Never push, open a PR or merge here**: that is `/document`'s job, confirmed.
 
-**Ensure a repo exists first.** If integration is on and the project is not yet a git repo (`git rev-parse` fails), run `git init` before any branch or commit, and stage what is already there for the first commit. `/audit` normally does this the moment integration is turned on; this is the backup for a project that reached a build without it.
+## Know the repository first (read only)
 
-## Branch (before building, in the freshness & collaboration check)
+- Which repo owns the code you'll touch: `git rev-parse --show-toplevel` from that folder. It may be a parent monorepo, a submodule or a separate repo. Never init inside an existing one.
+- Current branch, `git status --porcelain` (**keep this list: it is what existed before you**), `git worktree list`, and ahead/behind of its upstream when it has one.
+- The default branch, per *Freshness* in `SKILL.md`. Never assume `main`.
 
-- On the default branch (`main`/`master`) → **offer to branch** (recommended): `<prefix><feature-slug>` from the scope feature name (kebab case; e.g. `feat/accounts-sign-in`). Never build on the default branch.
-- On a feature branch already → reuse it; do not create another.
-- Resuming a half built feature (Step 3) → check out that feature's branch first if it exists and you are not on it.
-- Use the change type for the prefix when it is not a feature (`fix/`, `refine/`), else the setting's default.
+**No repo at all, integration on** → `git init` at the project root (the backup for `/audit`, which normally did it). Then offer a first commit: check that `.gitignore` covers dependencies, build output and env files, show the list of files, and stage only what the engineer confirms.
 
-## Commit (as milestones land, per the `commit` setting)
+## Never, unless the engineer asks for exactly this and knows what is lost
 
-- `per-milestone` (default) → when a milestone lands and its typecheck is green, **offer to commit** just that milestone's files.
+`reset --hard`, `clean`, `restore` or `checkout --` on changes you did not make, `branch -D`, `switch -C`, stash of someone's work, amend, rebase or other rewriting of commits you did not make this session, force push, `--no-verify`, or settling a conflict by dropping one side. Show the conflict and ask.
+
+## Branch (before building)
+
+| Where you are | Do |
+|---|---|
+| The default branch | Offer `<prefix><feature-slug>` (kebab case, e.g. `feat/accounts-sign-in`; `fix/`, `refine/` when it is not a feature). Uncommitted changes come along: say so. Building on the default branch is only their explicit choice |
+| A branch for this feature (its name, its commits, or the engineer says so) | Reuse it, also when another agent started it |
+| A branch for other work | Say whose work it looks like. Offer a new branch from the default branch (recommended) or staying |
+| This feature's branch exists but you are elsewhere | Offer to switch |
+| The engineer named a branch | Use that one, after the checks below |
+
+- Follow the naming the repo's existing branches show when no prefix is recorded.
+- **Switch only when nothing can get lost or tangled**: no uncommitted changes that belong to other work, and the branch is not checked out in another worktree. Otherwise stop and offer: they commit or stash it, you work in the worktree that has the branch, or you stay.
+
+## Commit (as milestones land, per `commit`)
+
+- `per-milestone` → a milestone landed and its checks pass: **offer to commit** just its files.
 - `end-of-build` → one commit when the build lands.
-- `manual` → never commit; the engineer does.
+- `manual` → never stage or commit; the engineer does.
 
-Message: a **one line Conventional Commit subject**, no prose body, plus the `Co-Authored-By` trailer (required). Type from the work (`feat`, `fix`, `refactor`, `test`, `chore`), optional scope from the feature, summary in the imperative:
+**Before staging**, compare with the list you kept. Other edits present, even in the same file → inspect active commit hooks (configured hooks and `git rev-parse --git-path hooks`) and the tools they call. A formatter might stage a whole file. If a hook could include unrelated edits or you cannot tell, stop before staging and ask. Never bypass a hook.
 
-```
-feat(auth): add session persistence
+**Stage by name.** Include your scope and spec ticks. Never `git add .`, `-A` or `commit -a`. Leave out secrets, env files, build output (`node_modules`, `bin/`, `obj/`, `.next`) and config you did not mean to change.
 
-Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
-```
+| The file | Nothing staged by others | Others' work is staged |
+|---|---|---|
+| Only your changes | `git add -- <file>`, then commit | `git add -- <file>` if it is new, then `git commit -m … -- <your files>`. Their staged work stays staged |
+| Mixed with changes that are not yours, separate hunks | Stage your hunks only (`git apply --cached`), then a plain `git commit` | Leave it uncommitted and ask |
+| Mixed, and you can't tell the hunks apart | Leave it uncommitted and ask | Same |
 
-The why lives in the spec and the PR, never in the commit body (single source). Commit only what actually landed and typechecks; never commit a half done milestone. Never `git push` here (that is `/document` at PR time, confirmed).
+- **`git commit -- <file>` takes the whole file from the working tree, not what you staged.** Never use it, or `git add`, on a mixed file. A file that is partly staged is mixed.
+- **Right before the commit** look again: `git status --porcelain`, then `git diff --cached` (`git diff HEAD -- <files>` for a commit by path), scanned first (*Scan first* in `SKILL.md`). Something in it is not yours, or a file changed since you last read it → don't commit, ask. Never unstage or stash their work to make room.
+- A hook fails → report it, fix only what is yours.
+- **After committing**, scan then compare `git show --format= HEAD` with the approved changes and check the remaining staged and unstaged edits. Any mismatch → stop, report it and ask before rewriting history.
+
+**Message**: a one line Conventional Commit subject, no prose body (the why lives in the spec and the PR), unless the project has its own convention. Type from the work (`feat`, `fix`, `refactor`, `test`, `chore`), optional scope, imperative summary: `feat(auth): add session persistence`.
+
+**Attribution**: the project's rule, else your own client's standard trailer when it has one, else none. Name only the agent that really did this work: never copy a name or model from an earlier commit or an example, and never credit yourself for another agent's or a person's part.
+
+Commit only what landed and passed its checks, never a half done milestone as if it were finished.
 
 ## Report
 
-Add one line to the `/develop` summary: the branch you are on, and what you committed (`feat(auth): … · 3 commits`) or that commits are `manual`. If integration is off or absent, say nothing about git.
+One line in the `/develop` summary: the branch, and what you committed (`feat(auth): … · 3 commits`) or that commits are `manual`. Add what you left uncommitted that was not yours. Integration off → say nothing about git unless they asked for an action.

@@ -40,7 +40,7 @@ The key idea is that these files nest. There is one at the root of the project f
 
 - It is **created** by `architect` the moment a real decision is made, for example which login method to use or what the data looks like. It is born with the status `Proposed`, meaning decided but not yet built. A spec written to document something already shipped is born `Accepted` instead.
 - It is **loaded** by `develop` when the build starts. `develop` reads only the parts it needs to build, the requirements and their acceptance criteria, the decision, the design, and the ordered build plan. It does not reread the long reasoning behind the decision, because that is history, not build input.
-- It is **changed** in a very narrow way. As the build runs, `develop` moves the status line from `Proposed` to `In Progress`, and later from `In Progress` to `Accepted` once the feature is built and verified. `develop` touches only that one status line. It never edits the decision itself.
+- It is **changed** in a very narrow way. As the build runs, `develop` moves the status line from `Proposed` to `In Progress`, and later from `In Progress` to `Accepted` once the feature is built and verified. `develop` also ticks the build tasks it finished. It never edits the decision itself.
 - It is **replaced** by `architect` when a decision is genuinely overturned. `architect` writes a new spec and marks the old one `Superseded`, with a pointer to the one that replaced it, so the history stays readable.
 - It is **flagged** by `sync` if a later change quietly made a spec out of date, so a human can bring it in line.
 
@@ -58,7 +58,7 @@ The files stay trustworthy because ownership is fixed. Here is who creates each 
 |---|---|---|---|
 | `AGENTS.md` and its `CLAUDE.md` pointer | audit | every skill | sync |
 | Scope in `docs/scope/` | scope | architect, develop | develop advances it, scope and sync reconcile it |
-| Specs in `docs/specs/` | architect (plus the `Assumed` stub, which develop may create) | develop | develop moves the status line along the built lifecycle and may create a spec only in the `Assumed` state; architect owns all content, clears the `Assumed` mark by ratifying, and marks a replacement; sync flags a stale one and surfaces an unratified `Assumed` one |
+| Specs in `docs/specs/` | architect (plus the `Assumed` stub, which develop may create) | develop | develop moves the status line along the built lifecycle, ticks finished build tasks, may save `verify.md` when you agree, and may create a spec only in the `Assumed` state; architect owns all content, clears the `Assumed` mark by ratifying, and marks a replacement; sync flags a stale one and surfaces an unratified `Assumed` one |
 | `design.md` and the CSS values it points at | develop | develop, check | develop |
 
 ### The one thread that ties the stages together
@@ -131,11 +131,13 @@ You run `develop`. This is where the most branching happens, and it happens in a
 - **No real decision here, build directly.** You have judged there is nothing to decide, so it builds.
 - **Build now, record it as an assumed spec.** You want to keep moving, but the decision is real. So `develop` writes the assumption down first, as a small spec marked `Assumed`, then builds against it. This is the important part: the decision lives in the repository, not in the chat. The feature stays flagged as owing ratification (`architect`) until you deliberate it, but that never blocks you from marking it done, which is what keeps the override honest without slowing you down.
 
+**Then, what is ready.** A plan can hold tasks that wait: on a decision nobody made yet, on something a person still has to deliver, or on another task. `develop` skips those, and everything that depends on them, and builds what is ready. It tells you what waits and on whom. The parts that wait stay unticked.
+
 **Next, what kind of work is this.** `develop` sorts the task into user interface work, backend work, or both. Sign in is both, the sign in and sign up screens plus the session logic behind them, so it runs each part.
 
 **The backend part** is built in a fixed order of phases, each with a senior rule baked in.
 
-- It builds the data layer to match the spec, then actually runs the database change on a database you approved and confirms the tables really exist, rather than trusting that writing the change was enough.
+- It builds the data layer to match the spec, after settling who owns the database. When that is you, it runs the change on a database you approved and confirms the tables really exist. When a DBA or a pipeline deploys, it prepares the files, stops there, and keeps the parts that need the live schema open.
 - It builds the core logic, making repeated requests safe so a double tap cannot create two accounts, and checking every input at the edge.
 - It builds the endpoints exactly as the spec says, and checks not just that a caller is logged in but that they are allowed to touch this particular thing. It also limits how often public endpoints can be hit.
 - It wires any outside service the spec chose, reads secret keys from the environment rather than writing them into the code, and adds logging at the edges.
@@ -205,7 +207,7 @@ Use shared conventions plus each workspace's local instructions and commands. Re
 
 ## Safe to resume, and safe on a team
 
-Because the state lives in files, you can stop at any handoff, clear the session, and pick up later with nothing lost. When `develop` resumes a half built feature, it reads which tasks are already done and starts at the first unfinished one, so it never rebuilds what already shipped.
+Because the state lives in files, you can stop at any handoff, clear the session, and pick up later with nothing lost. When `develop` resumes a half built feature, it compares the ticked tasks and their notes with the real code and git state, then continues with the first task that is ready, so it does not rebuild what already shipped. That works the same when the other agent did the first half.
 
 On a team, before it changes anything, `develop` checks a few things and warns you rather than charging ahead. It checks whether your branch is behind the shared branch, in case a teammate already changed or shipped this. It checks whether you have uncommitted work in the area it is about to touch. And it checks whether a teammate looks to be partway through the same feature. These are warnings, not walls, but they surface before any code is written.
 

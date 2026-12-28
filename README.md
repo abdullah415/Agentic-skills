@@ -185,7 +185,7 @@ When: brownfield, run it first. Greenfield, run it after the stack is chosen and
 **architect**: Runs a deep design conversation and writes the decision as a build spec.
 When: a load bearing choice is unmade (a stack, a data model, a provider, a page design), or `/develop` says a decision is owed. Greenfield: it decides the stack first. Monorepo: reads each touched workspace's stack.
 
-**develop**: Builds a feature, UI or backend, from its spec, runs migrations, and advances the scope.
+**develop**: Builds a feature, UI or backend, from its spec, and advances the scope. It also scaffolds the project from the stack decision and installs the tooling `/audit` recorded (`/develop tooling`). It writes migrations, and runs them only on a database you approved: when a DBA or a pipeline deploys, it hands over the files and keeps the rest open.
 When: after the decision exists. It gates to `/architect` if a design is owed. Monorepo: builds inside each workspace the feature touches, using its commands.
 
 **check**: Confirms a change before merge, in two modes.

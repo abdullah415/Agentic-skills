@@ -113,6 +113,16 @@ States: `configured`, `install`, `deferred`, `declined`, `undecided` (relevant b
 - No runner wanted → `no test runner, <typecheck or build> + /check verify is the gate`.
 - Still open → `undecided`.
 
+**Is an `install` line still open?** The word alone does not say. Compare each line, per workspace and for shared tooling, with the config and packages, and with the evidence note on the scope's tooling box. Run nothing. A note counts while that config is unchanged since.
+
+| Found | Report | Next step |
+|---|---|---|
+| Missing, partly there, or the note says the tool could not run | Pending | `/develop tooling <workspace>` |
+| Matches, and the note shows the tool ran, even if it found problems in the code | The line is outdated. Give the exact new line (`- Prettier: configured, keep`) for the engineer to put there, and any open findings | None, it is settled |
+| Matches, no current note | In place, not checked | `/develop tooling <workspace>`, saying it only checks and installs nothing. No scope to hold a note → the check command itself |
+| Differs from the line | Contradiction, both sides | The engineer decides first |
+| A test runner, also an older `Vitest: install` | Outdated wording, runner pending or configured | `/test` when it is not set up. Never `/develop tooling` |
+
 A commit check or CI line lists only commands that exist or that `install` lines bring. Tests join once the runner is set up, so say that on the line when tests were asked for.
 
 ## Root AGENTS.md template
@@ -244,6 +254,7 @@ Next: <per `After all phases` in SKILL.md>
 Heads up (need you):
 - Declined, blocked or not applied: <file, and what is still missing, such as a root pointer>
 - Contradiction, resolve: <doc says X, `<file>` shows Y>
+- Outdated tooling line: `<file>`, <exact new line>
 - Undecided: <tooling or standards left open>
 - Test setup pending: <workspace, runner>
 - Architecture decision owed: `/architect <decision>`
