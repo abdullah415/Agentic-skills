@@ -93,9 +93,22 @@ Spec files, created or updated by this skill only (one exception: `/develop`'s `
   - Optional `verify.md`, and umbrella children as flat `NNNN-<child>.md`, each complete enough to build from with a short inline rationale. Promote a child to its own directory only when it grows heavy.
 - **One narrow exception into the scope:** after Accept, link the matching feature and give it the ready to build shape (`internal/after-subagent.md`). Atomic tasks stay in the spec.
 
-**Artifact base.** Specs live under `docs/`. If `docs/` is a published docs site (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, or Nextra detected), use `.workflow/` instead (`.workflow/specs/`). Always follow whichever base already exists (paths here assume `docs/`).
+**Artifact base**: `docs/` or `.workflow/`, per *Project context* (paths here assume `docs/`).
 
 ---
+
+## Project context
+
+<!-- PROJECT-CONTEXT:START (identical in /scope, /audit and /architect; edit all or none) -->
+**Start at the repository root** (`git rev-parse --show-toplevel`). Without Git use the topmost project folder, asking if unclear. Run `git -C "<root>" ls-files --cached --others --exclude-standard`. Check ignored context files and `.workflow/` directly.
+- Scope, `code in` and the request define the product. Only a named area narrows it. Include shared context. Give code helpers the absolute root, whole product or named area and expected workspaces. Check their map against manifests and scope. Scan gaps yourself before drawing conclusions. Exclude installed `.agents/skills/` and `.claude/skills/` from application discovery.
+- **Records**: use existing scope and specs. Conflicting sets → show both and ask. Default to `docs/{scope,specs}/`, or `.workflow/` for published docs (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, Nextra).
+- **Context**: open applicable files yourself from root through each touched area: `AGENTS.md`, `AGENTS.override.md` (replaces its sibling for Codex), `CLAUDE.md` and `.claude/CLAUDE.md`. Follow symlinks and real imports (`@path` outside code, never Markdown links) relative to their file once. Outside repo → name path and ask first. Without `AGENTS.md`, use Claude context. Only /audit offers migration.
+- Material conflict → show both rules with paths and ask. Respect host precedence. Never merge conflicting rules or copy personal files (`CLAUDE.local.md`, home) into shared ones.
+- **Secrets**: before reading context or imports, scan for credential assignments, token prefixes, URL credentials and private key headers. Return line numbers only. Read around hits. A method name like `GetToken()` alone is safe. Never expose values in output, files or briefs.
+<!-- PROJECT-CONTEXT:END -->
+
+The *Secrets* step in pre-flight is the full procedure for that last point.
 
 ## Portability (any OS, any agent)
 
@@ -135,7 +148,7 @@ Wait for the answer; use it as the design topic.
 
 **Secrets: before you open, search or delegate anything.** Listing paths is always safe; showing contents is not, and whatever a command prints is already exposed.
 - **Files that hold values** (`.env*`, `appsettings*.json`, `local.settings.json`, `NuGet.config`, `.npmrc`, compose and CI files, their equivalents elsewhere): keep them out of bulk reads and broad searches. Prefer a template. Otherwise print key names only, cut at the `=` or `:` (`grep -noE '"[^"]+" *:' appsettings.json`), then only the value of a named key you know is harmless and need (an authority, an image, a pipeline step), never a line or section around it: one line can hold several values. Never open a private key or certificate.
-- **Context, specs and other docs** (`AGENTS.md` too) can hold them. Before the first read, find the lines that hold something shaped like a value, and let only their numbers out:
+- **Context, specs and other docs** (`AGENTS.md` and every file it or a `CLAUDE.md` imports) can hold them. Before the first read, find the lines that hold something shaped like a value, and let only their numbers out:
   ```sh
   P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([^a-z0-9(]*[:=]|[^a-z0-9(]+(is +)?[^ ]*[0-9])|token(_[a-z0-9_]+)?[^a-z0-9(]*[:=]|(api|access|auth) ?token +(is +)?[^ ]*[0-9]|authorization[^a-z0-9]*[:=]|(bearer|basic) +([^ ]*[0-9_=]|[^ ]{16})|://[^ ]*@|eyJ[a-z0-9_-]{10}|private key'
   grep -niE "$P" "$FILE" | cut -d: -f1             # never the match itself
@@ -157,7 +170,7 @@ Wait for the answer; use it as the design topic.
 - *Overlap*: an existing spec covers the same decision and the request does not say which operation it wants → panel: "I found an existing spec that may overlap: `[path]`, [title]. How should I treat this?" with **New decision** · **Update it in place** · **Supersede it**. Recommend Update when the decision stands and details change, Supersede when the decision itself is overturned, New when it is only adjacent. Its status is `Assumed` → no panel, this is a ratify.
 
 **Evidence about the system**, cheapest first, stopping once the topic's decisions are covered:
-1. Root `AGENTS.md` and the nested one for each area or workspace this topic touches. Open them yourself: agents differ in what they load on their own. No `AGENTS.md` → a `CLAUDE.md` with its own content is the context; an `@path` line in it means read that file too.
+1. The context files for the root and each area or workspace this topic touches, per *Project context*.
 2. Manifests, entry points and contracts of those workspaces only. JavaScript: `package.json`, workspace and framework config. .NET: `*.sln`/`*.slnx`, `*.csproj`/`*.fsproj` (SDK, `OutputType`, `TargetFramework(s)`, `ProjectReference`, `PackageReference`), `Directory.Build.*`, `Directory.Packages.props`, `Program.cs`/`Startup.cs` (registration, endpoints, hosted services); `global.json` picks the SDK that builds, `TargetFramework` what the app runs on. Others: their equivalents. Also OpenAPI, GraphQL, proto or event schemas, migrations, CI (`.github/workflows/`, `azure-pipelines.yml`), Docker and compose.
 3. The few source files the decision depends on, through a `scout` when that is a lot of reading.
 
@@ -172,7 +185,7 @@ Wait for the answer; use it as the design topic.
 - **Journey**: one user or business path finished, every state included, before the next.
 - A project specific variant: reason from its stated principle.
 
-**Community skills** come from the `## Agent skills` section of root and nested `AGENTS.md`, never a hardcoded name table. Pick only those relevant to this feature and open one on demand while writing, only if it shapes the decision. Installed and relevant but not listed there → use it and flag it in `## Follow-up`. Workflow skills (`audit`, `architect`, `scope`, `develop`, `check`, `test`, `document`, `debug`, `sync`) are never community skills.
+**Community skills** come from the `## Agent skills` section of root and nested `AGENTS.md`, never a hardcoded name table. Pick only those relevant to this feature and open one on demand while writing, only if it shapes the decision. Installed and relevant but not listed there → use it and flag it in `## Follow-up`. Listed but not on disk where your agent reads it → you do not have it: rely on the convention the files state, and say so when it matters. The same goes for a server recorded as connected for another agent. Workflow skills (`audit`, `architect`, `scope`, `develop`, `check`, `test`, `document`, `debug`, `sync`) are never community skills.
 
 ---
 
@@ -205,6 +218,6 @@ Read `internal/after-subagent.md` and follow it for the self check, the optional
 ## Reference files
 
 - Design conversation: `internal/design-conversation.md` (create, supersede, ratify; the relevant stages for a material update)
-- Agent Skill & MCP offer: `internal/tool-discovery.md` (only when the conversation settles a new tool)
+- Agent Skill & MCP offer: `internal/tool-discovery.md` (new tool or explicit extension update during design)
 - Spec writing rules, sections, mode: `agent-prompt.md`, `spec-template.md`, one of `agent-modes/*.md` (at write time)
 - Completion flow: `internal/after-subagent.md` (after the spec is written)

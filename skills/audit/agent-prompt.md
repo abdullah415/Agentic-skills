@@ -48,6 +48,8 @@ Applying it (`docs/specs/` means the resolved specs folder):
 
 ## Instructions by phase
 
+A named area stays in AREA even if root is missing. Use the root template per `modes/area.md`, never the nested file loops below.
+
 ### NEW PROJECT (and a new workspace)
 
 Create root with the template: the answers, `## Stack` and `## Build approach` as above. `## Rules` comes from the picked presets, trimmed to what this project can use, plus the chosen standards; free text the engineer typed goes in verbatim. Then one nested file per workspace: its stack, commands, and the answers given for it. Rules go at the level they govern: shared by every workspace → root, otherwise the workspace file.
@@ -160,10 +162,11 @@ Stored in `<real specs folder>`. Format: `NNNN-title.md`, or `NNNN-title/index.m
 
 ## Agent skills
 
-- [<skill>](<skills-dir>/<skill>/): `<owner>/<repo>`, <what it governs>
+- [<skill>](<skills-dir>/<skill>/): `<owner>/<repo>`, <what it governs> (<agent> · <other agent>: `<its skills-dir>/<skill>/`)
 
 Declined: <tool>, <tool>
-MCP servers: <server> (connected | recommended)
+Postponed: <tool>
+MCP servers: <server> (connected: <agent> · <other agent> unverified), <server> (recommended)
 
 ## Context files
 
@@ -173,7 +176,9 @@ _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a 
 
 === ROOT AGENTS.md TEMPLATE END ===
 
-`## Git`: only from the engineer's answer; `off` is just the one line, not asked means no section. `## Agent skills`: one bullet per installed skill so a later skill loads only what it needs, with the project's real skills folder (`.claude/skills/`, `.agents/skills/` or `skills/`). `Declined:` stops a later run offering a tool again. Project wide skills at root, the rest in the area file.
+`## Git`: only from the engineer's answer; `off` is just the one line, not asked means no section. `## Agent skills`: one bullet per installed skill so a later skill loads only what it needs, with the project's real skills folder (`.claude/skills/`, `.agents/skills/` or `skills/`). The link is a path that exists. The bracket names the agents it was installed for, with a second path only where that agent reads another one, as in the template. An older bullet without a bracket stays valid. `Declined:` stops a later run offering a tool again, `Postponed:` does not. Project wide skills at root, the rest in the area file.
+
+These lines record what was chosen, not what your session has. Write `connected` only for the agent you are, when you can see the server's tools; keep another agent's entry as it stands. Anything you cannot check is `unverified`, not failed. Recorded but gone from disk → not installed and not declined: report it as a contradiction. Names and paths only, never a key, token or connection value.
 
 ## Nested AGENTS.md template
 

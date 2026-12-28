@@ -27,6 +27,10 @@
 //  9. A marked contract block duplicated across skills stays byte-identical.
 // 10. No em or en dash in any instruction file or `description` (the skills teach
 //     the no-dash rule, so their own prose follows it). Hyphenated compounds are fine.
+// 11. Cross-agent invariants of the skills reviewed for it (`CROSS_AGENT_SKILLS`):
+//     each carries the PROJECT-CONTEXT block, its Codex prompt invokes `$<skill>`,
+//     and an install line that names a skill also names its target agent.
+// 12. Install commands in the repo docs point at this fork, not at the original.
 //
 // Budgets (rule 5) are also reported as utilization on every run, and anything
 // above WARN_AT is called out while it is still passing. See BUDGET POLICY below.
@@ -375,6 +379,36 @@ for (const entry of readdirSync(SKILLS_DIR)) {
     for (const field of ['interface:', 'display_name:', 'short_description:', 'default_prompt:']) {
       if (!y.includes(field)) violations.push(`${entry}/agents/openai.yaml: missing \`${field.replace(':', '')}\` field`);
     }
+  }
+}
+
+// Rule 11 — a session in one agent must be able to continue the other's work.
+// Add a skill here once it has been reviewed for that.
+const CROSS_AGENT_SKILLS = ['scope', 'audit', 'architect'];
+for (const skill of CROSS_AGENT_SKILLS) {
+  if (!contracts.get('PROJECT-CONTEXT')?.some(c => c.rel === `${skill}/SKILL.md`)) {
+    violations.push(`${skill}/SKILL.md: missing the \`PROJECT-CONTEXT\` contract block`);
+  }
+  const adapter = join(SKILLS_DIR, skill, 'agents', 'openai.yaml');
+  const prompt = existsSync(adapter) ? readText(adapter).match(/^\s*default_prompt:\s*(.*)$/m)?.[1] ?? '' : '';
+  if (!new RegExp(`\\$${skill}\\b`).test(prompt)) {
+    violations.push(`${skill}/agents/openai.yaml: default_prompt does not invoke \`$${skill}\``);
+  }
+  for (const s of sizes.filter(s => s.rel.startsWith(`${skill}/`))) {
+    for (const [command] of readText(join(SKILLS_DIR, s.rel)).matchAll(/npx skills add [^`\n]*/g)) {
+      if (command.includes('--list') || (command.includes('--skill ') && command.includes(' -a '))) continue;
+      violations.push(`${s.rel}: \`${command}\` must name the skill (--skill) and the agent (-a)`);
+    }
+  }
+}
+
+// Rule 12 — a consumer who copies a command must get this fork. Links that credit
+// the original repository are fine, only install commands are checked.
+const FORK = 'abdullah415/Agentic-skills';
+for (const rel of ['README.md', 'CLAUDE.md', 'docs/workflow-guide.md']) {
+  const text = readText(join(SKILLS_DIR, '..', rel));
+  for (const [, source] of text.matchAll(/npx skills(?:@\w+)? add ([\w.-]+\/[\w.-]+)/g)) {
+    if (source !== FORK) violations.push(`${rel}: install command points at \`${source}\`, not \`${FORK}\``);
   }
 }
 

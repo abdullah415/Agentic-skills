@@ -4,4 +4,4 @@
 interface:
   display_name: "Scope"
   short_description: "Plan and reconcile feature scopes"
-  default_prompt: "Run the scope skill: read its SKILL.md, then plan the next feature slices for this product, or reconcile the scope with what has shipped."
+  default_prompt: "Use $scope to plan this product or its next slice, add or revise a named feature, or, when I name nothing, reconcile the existing scope with what has shipped."

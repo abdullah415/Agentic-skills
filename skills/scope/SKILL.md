@@ -14,17 +14,11 @@ Write everything this skill produces, files and messages alike, in plain simple 
 
 Turns an idea into an ordered, coarse, living plan and keeps it honest as the product ships. Answers what to build, in what order, how heavy, which need a decision first, not how to build one thing (that is `/architect` and `/develop`).
 
-Scope shape, coarse and small: a slim At a glance table (`# · Feature · Phase · Status`) + feature sections grouped by phase (see `scope-template.md`). Each section: heading `### N. Name` with short tags only when they matter (`needs a decision`, an approach override, a workflow tier override like `· GA`), a 1 to 2 line intent, one `Done when:` line (acceptance criteria seeds, the WHAT), checkbox steps.
-
-Ordinary features start with one entry command. On capture of a buildable spec, `/architect` ticks `Design it (spec)`, links the spec and adds `Build it: /develop <feature>` with 2 to 5 milestones rolled up from the spec's `## Build plan`. Atomic tasks stay there. Add only the tier's suggested closing boxes per the Legend in `scope-template.md`. Each box is a command or tracked milestone. Show status in table and heading, pointers once available.
+Keep it coarse and small. `scope-template.md` holds the shape, and its Legend shows what each later skill adds to a feature. Ordinary features start with one entry command.
 
 Only two rows start with paired unchecked commands: stack decision → scaffold, audit → tooling installation. On replan preserve boxes, restore missing commands on unfinished pairs and tick only proven steps. A linked, confirmed stack spec or audit choices recorded in root `AGENTS.md` prove only the first step.
 
-One command, `/scope [what]`, never a subcommand. Infer the mode per Step 0.
-
-- **plan**: ask, decompose, sequence, phase and write.
-- **replan**: bare `/scope` on an existing scope. Open with branch and remote ahead/behind, counts by status and the resume point for each `in-progress` feature. Reconcile shipped work, flag code or specs missing rows, enroll follow-ups, reorder and queue the next slice. Repeat after shipping.
-- **add**: enroll one feature (intent, order, tier, Needs spec) without replanning.
+One command, `/scope [what]`, never a subcommand. Infer the mode (plan, replan or add) per Step 0.
 
 ## Asks vs acts
 
@@ -34,7 +28,7 @@ Record only explicit engineer mandates (e.g. .NET, existing systems, deployment 
 
 ## Decision panels (every user facing choice)
 
-Every choice is an options panel, never a neutral menu: 2 to 4 concrete options real to this product; exactly one marked `(recommended)` with a one line why (make the call, let them override). Never add your own Other option, the picker appends a free text Other automatically; offer free text yourself only in a plain text fallback with no picker. Capability first: use the agent's picker (`AskUserQuestion` on Claude Code), else the same options as plain text; batched rounds same rule, up to 4 per round.
+Every choice is an options panel, never a neutral menu: 2 to 4 concrete options real to this product; exactly one marked `(recommended)` with a one line why (make the call, let them override). Use your agent's picker (`AskUserQuestion` on Claude Code, which adds its own free text Other), up to 4 per round. No picker → ask the same options in plain text with a free text one last, and wait. No answer is not consent: leave the point undecided, say so, and write nothing that depends on it.
 
 ## Artifact ownership
 
@@ -48,7 +42,7 @@ File shape within the selected scope directory:
 
 Status lifecycle (`/scope` sets initial status; the pipeline advances it):
 - New features start `planned`. On brownfield enrollment use `existing` for complete features and `in-progress` for partial ones.
-- `/architect` at spec capture or `/develop` at build start advances the feature to `in-progress`. `/sync` reconciles against the diff. If the engineer builds before deciding, `/develop` records an `Assumed` spec. Keep the `assumed decision (spec NNNN)` note until `/architect` ratifies it.
+- If the engineer builds before deciding, `/develop` records an `Assumed` spec. Keep the `assumed decision (spec NNNN)` note until `/architect` ratifies it.
 - Report decision debt (count, features, `/architect <feature>`) until resolved: work on an `Assumed` spec or `in-progress`/`done` rows still tagged `needs a decision` with no governing spec. Flag conflicting metadata separately. Debt never blocks `done`.
 - Only the engineer confirms `done`. Record skipped steps as skipped. `existing` predates the workflow and is untouched by `/develop` and `/sync`.
 - `replan` may set a feature dropped from scope to `dropped`, never deletes rows; `dropped` keeps history, excluded from active counts and work; `/develop` and `/sync` skip it.
@@ -56,28 +50,35 @@ Status lifecycle (`/scope` sets initial status; the pipeline advances it):
 Workflow tier: recommend one project default at planning (`**Workflow:**` header). Features inherit unless overridden by a heading tag (e.g. `· GA`). Tag only differences.
 - **Needs spec (invent test)**: would building this require an unresolved architectural or behavioral decision? Yes or unsure → `Needs spec: yes`, recommend `/architect`. Check provider/library choices, data models, shared patterns, design systems, pages or screens without specs and behavior like search, filtering or recommendations. Routine implementation fully covered by an existing spec, `design.md` or convention → no. At `Beta` and `GA`, scrutinize risk, security, contracts and failure cases more closely. Tier alone never requires a spec.
 - Offer a cross-check at every tier, strongly recommending another model at `Beta` and `GA`. The engineer decides.
-- **After `/develop`** (the verification tail): `Prototype` = nothing (rely on `/develop`'s own build time self check); `Alpha` = `/check verify`; `Beta` = `/check verify` + `/test`; `GA` = adds a fresh model `/check review` + `/document`.
-- **Suggested completion points**: `Prototype` → `/develop` after build and self-check, `Alpha` → `/check verify` on pass, `Beta`/`GA` → `/test` on pass. Only set `done` on confirmation. An `Assumed` spec remains flagged at every tier.
-
-Artifact base: `docs/` by default; if `docs/` is a published docs site (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, or Nextra detected), use `.workflow/` (`.workflow/scope/…`). Always follow whichever base already exists (paths here assume `docs/`).
+- **After `/develop`**: each tier's checks and suggested completion point are in the Legend of `scope-template.md`.
 
 Concurrency: shared across sessions and teammates. Read again immediately before writing; surgical edits only (append rows in order, reconcile changed cells, never rewrite the file); flag rather than clobber unexpected state; append with the next free numbers so adders don't collide.
 
-## Reference files
+## Project context
 
-- `scope-template.md`: format rules, At a glance table, per feature sections (heading + intent + Done when + checkbox tasks + pointer line), brownfield enrollment and epic split shapes, the `## /scope complete` report block. Read it when writing the scope and the report.
+<!-- PROJECT-CONTEXT:START (identical in /scope, /audit and /architect; edit all or none) -->
+**Start at the repository root** (`git rev-parse --show-toplevel`). Without Git use the topmost project folder, asking if unclear. Run `git -C "<root>" ls-files --cached --others --exclude-standard`. Check ignored context files and `.workflow/` directly.
+- Scope, `code in` and the request define the product. Only a named area narrows it. Include shared context. Give code helpers the absolute root, whole product or named area and expected workspaces. Check their map against manifests and scope. Scan gaps yourself before drawing conclusions. Exclude installed `.agents/skills/` and `.claude/skills/` from application discovery.
+- **Records**: use existing scope and specs. Conflicting sets → show both and ask. Default to `docs/{scope,specs}/`, or `.workflow/` for published docs (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, Nextra).
+- **Context**: open applicable files yourself from root through each touched area: `AGENTS.md`, `AGENTS.override.md` (replaces its sibling for Codex), `CLAUDE.md` and `.claude/CLAUDE.md`. Follow symlinks and real imports (`@path` outside code, never Markdown links) relative to their file once. Outside repo → name path and ask first. Without `AGENTS.md`, use Claude context. Only /audit offers migration.
+- Material conflict → show both rules with paths and ask. Respect host precedence. Never merge conflicting rules or copy personal files (`CLAUDE.local.md`, home) into shared ones.
+- **Secrets**: before reading context or imports, scan for credential assignments, token prefixes, URL credentials and private key headers. Return line numbers only. Read around hits. A method name like `GetToken()` alone is safe. Never expose values in output, files or briefs.
+<!-- PROJECT-CONTEXT:END -->
 
 ## Portability (any OS, any agent)
 
-Any Agent Skills client on macOS, Linux, Windows. Detection snippets are POSIX reference; use your agent's cross platform file tools. Planning runs inline; the two subagents below (Step 1 brownfield code scan, Step 6b sourcing) are optional and capability first, degrade to inline. No interactive picker: ask every panel as plain text, same options.
+Any Agent Skills client on macOS, Linux, Windows; use its own file tools. Planning runs inline.
+
+- **Helpers** (code scan, source check) are optional and read only. Installed specialist (Claude Code `scout`, `researcher`; Codex `explorer`) → general read only subagent, same brief → you, inline and bounded. Pick the cheapest model where you can choose one. No background support → one after another. Brief them with the *Secrets* rule. Never report a helper or check that did not run.
+- **Commands**: files always hold the `/architect <feature>` form, every skill finds boxes by it. In chat use your agent's: `/architect` in Claude Code, `$architect` in Codex, else name the skill.
 
 ## Execution
 
 ### Step 0: Infer intent & idea check
 
-Check for a scope under the active artifact base. Resolve ownership before writing:
+Find the scope per *Project context*. Resolve ownership before writing:
 
-- If `docs/scope/index.md` maps products or legacy workspaces, honor explicit selection. Otherwise use clear feature ownership, then active paths. If inferred signals conflict or remain unclear, ask before writing via a panel with a reasoned recommendation. Edit only the target and its epic index if split. Refresh its link and rollup in the parent index when present.
+- If `docs/scope/index.md` maps products or legacy workspaces, honor explicit selection. Otherwise use clear feature ownership, then touched paths. If inferred signals conflict or remain unclear, ask before writing via a panel with a reasoned recommendation. Edit only the target and its epic index if split. Refresh its link and rollup in the parent index when present.
 - Route repo-wide work to `_root` only when implemented and maintained once across independent products. If selected but missing, create `_root/scope.md` from `scope-template.md` and register it in the top index. Use explicit repository-wide workflow and approach defaults (e.g. root `AGENTS.md`), otherwise recommend and confirm each. Never silently copy one product's defaults.
 
 Infer mode (new `_root` counts as existing):
@@ -96,4 +97,4 @@ Wait for the answer; use it as the product idea.
 
 ### Step 1: Load the inferred behavior
 
-After Step 0 infers the behavior, read exactly that one mode file and follow it. Do not read the other mode files unless the inferred behavior changes. All common rules above still apply, and `scope-template.md` remains the format reference for any write/report.
+After Step 0 infers the behavior, read exactly that one mode file and follow it. Do not read the other mode files unless the inferred behavior changes. All common rules above still apply. Read `scope-template.md` (format, Legend, report block) before you write or report.

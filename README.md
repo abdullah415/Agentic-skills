@@ -1,5 +1,6 @@
 # Engineering Workflow Skills
 
+> A fork of [jsmastery-pro/skills](https://github.com/jsmastery-pro/skills) by JavaScript Mastery (MIT). `scope`, `audit` and `architect` are extended here for full stack and .NET projects, and written to hand work over between Claude Code and Codex.
 A set of [Agent Skills](https://agentskills.io) that take a change from a vague idea to shipped, verified, documented code, for any AI coding agent. One skill per phase. Run only the ones a change needs, in any order.
 
 The state lives in files (a scope, specs, AGENTS.md, tests), not in a chat session. So work survives across sessions, picks up where it left off, and works for a whole team.
@@ -30,19 +31,109 @@ Hardening (systems level failure mode analysis) is temporarily removed and will 
 
 ## Install
 
-Uses [npx skills](https://github.com/vercel-labs/skills). Pick your agent:
+Uses [npx skills](https://github.com/vercel-labs/skills), which needs Node.js 22.20 or later. Run it from your project's root folder and install per project (`-p`), so everyone on the project, in either agent, works from the same version.
 
 ```bash
-# Claude Code (installs into .claude/skills, then restart Claude Code)
-npx skills@latest add jsmastery-pro/skills -a claude-code
+# The complete suite, for Claude Code and Codex
+npx skills@latest add abdullah415/Agentic-skills -p --skill "*" -a claude-code -a codex
 
-# Generic .agents/skills, read by Codex and other agents
-npx skills@latest add jsmastery-pro/skills
+# Claude Code only
+npx skills@latest add abdullah415/Agentic-skills -p --skill "*" -a claude-code
+
+# Codex only
+npx skills@latest add abdullah415/Agentic-skills -p --skill "*" -a codex
+
+# Only the skills you name
+npx skills@latest add abdullah415/Agentic-skills -p --skill scope --skill audit --skill architect -a claude-code -a codex
 ```
 
-Works on any Agent Skills client (Claude Code, Cursor, Codex, Gemini CLI, and [more](https://agentskills.io/clients)). Commit the installed skills folder to share the workflow with your team.
+In a terminal, leave out `--skill` to pick from a list (when a coding agent runs the command, leaving it out installs everything). Add `--list` to see the skills without installing anything.
+
+| Installed for | Where the files land |
+|---|---|
+| Claude Code | `.claude/skills/<name>/` |
+| Codex | `.agents/skills/<name>/` |
+| Both | Real files in `.agents/skills/<name>/`, and a link to them in `.claude/skills/<name>/` (a directory junction on Windows, a copy if linking fails). `--copy` writes two real copies instead, the safer choice when you commit the folders and some of the team is on Windows. |
+
+The installer also writes `skills-lock.json` in the folder you ran it from. It records which repository each project skill came from. Commit it with the skills folders to share the workflow with your team.
+
+Other [Agent Skills clients](https://agentskills.io/clients) (Cursor, Gemini CLI and more) work too: pass their name to `-a`.
+
+### Run a skill
+
+| | Claude Code | Codex |
+|---|---|---|
+| Plan | `/scope` | `$scope` |
+| Audit one area | `/audit backend` | `$audit backend` |
+| Design a feature | `/architect article-editor` | `$architect article-editor` |
+| Fresh session | `/clear` | `/clear` or `/new` |
+
+In another client, use its own way to call a skill, or name the skill in your message. This guide writes the slash form. So do the scope and spec files, always, whichever agent wrote them: every skill finds its next step by that text, so do not change `/develop` to `$develop` in a file.
+
+### Update
+
+```bash
+npx skills@latest check -p     # what is outdated or edited locally, changes nothing
+npx skills@latest update -p    # refresh this project's skills, and only those
+```
+
+`update` follows the repository recorded in `skills-lock.json`. Two cases need the `add` command again instead, with every agent you use:
+
+- **You installed from the original repository before.** `update` would keep fetching the original. Running `add abdullah415/Agentic-skills` replaces the skills of the same name and records this fork.
+- **You installed for each agent separately.** The two folders are then separate copies, and `update` may refresh only the one in `.agents/skills/`.
+
+Both commands replace the skill's folder, so commit first if you edited it.
+
+**Updating just one client?** Check both paths first, including links or Windows junctions on parent folders. If Claude Code links to the Codex folder, targeting Codex alone can update both. Targeting Claude Code alone can replace its link with a separate copy. On Windows, if `.claude/skills` is a junction to `.agents/skills`, an update targeting only Claude Code can also change the Codex copy. Confirm the intended effect before proceeding and check both paths afterward. Use the same checks before replacing an extension.
+
+### Check which copy is running
+
+An older personal copy can be the one that runs, even with this fork installed in the project. These are four different facts, and each one only proves itself:
+
+| Fact | How to check |
+|---|---|
+| **On disk** | Look in every place below. |
+| **Listed by the installer**, with its source | `npx skills@latest list -p --json`, then the same with `-g` for personal ones. Read `source` and `path`. A skill this tool did not install shows no source. It prints one row per name, so two separate copies in one project look like one. |
+| **Found by the agent** | `/skills` in Claude Code or in the Codex CLI. |
+| **Selected and loaded** | Run the skill in a fresh session, then ask: "Which SKILL.md file did you load? Give its full path." Compare that path with the one you expect. |
+
+| Place | Claude Code | Codex |
+|---|---|---|
+| Project | `.claude/skills/`, from the folder you start in up to the repository root | `.agents/skills/`, from the folder you start in up to the repository root |
+| Nested, below where you start | Loads once it works on files there, as `/apps/web:audit` if the name is taken | Not scanned, unless you start in there |
+| Personal | `~/.claude/skills/` | `~/.agents/skills/` |
+| Managed | Your organization's managed settings folder | `/etc/codex/skills` |
+| Plugin | Kept apart, as `/plugin-name:audit` | Plugins can bring skills too, check the path in `/skills` |
+| **Same name twice** | **Managed beats personal, and personal beats project** | **Not merged.** Both can be listed, so pick by path. |
+
+To see whether a file is this fork's version, look for the marker its three extended skills carry. No match means an older or original copy:
+
+```bash
+# macOS, Linux, Git Bash
+grep -l "PROJECT-CONTEXT:START" .claude/skills/*/SKILL.md .agents/skills/*/SKILL.md ~/.claude/skills/*/SKILL.md ~/.agents/skills/*/SKILL.md
+
+# PowerShell
+Select-String -List "PROJECT-CONTEXT:START" .claude/skills/*/SKILL.md, .agents/skills/*/SKILL.md, ~/.claude/skills/*/SKILL.md, ~/.agents/skills/*/SKILL.md | Select-Object Path
+```
+
+For an exact match, compare the folder with the project's copy (`git diff --no-index <one> <other>`). To see where a link points: `ls -l .claude/skills`, or `Get-Item .claude/skills/* | Select-Object Name, LinkType, Target`. A link that leaves the project is not the project's version.
+
+**If two copies clash**, you decide. A personal copy serves all your projects, so each choice reaches further than this one:
+
+- **Update the personal copy to this fork**: run the `add` command with `-g` instead of `-p`. All your projects then use it, but teammates do not get it from you.
+- **Move the personal folder out of the skills directory**: the project copy runs, and you can move it back. Projects without their own copy lose the skill.
+- **Remove it**: `npx skills@latest remove <name> -g -a claude-code`. Make sure no other project relies on it first.
+- **Codex only, turn one copy off by path**: a `[[skills.config]]` entry with `path` and `enabled = false` in `~/.codex/config.toml`, then restart Codex.
+
+Do not rename a skill to get around a clash, the skills refer to each other by name. Managed skills are your administrator's to change.
+
+Both agents notice changed skill files on their own. If one does not, run `/reload-skills` in Claude Code, or restart Codex. A skill already loaded in a conversation keeps its old text, so start a fresh session after an update.
 
 Each skill's instructions live in its `SKILL.md`, which is what every client reads. The `agents/openai.yaml` beside it is interface metadata only (the name, blurb, and opening prompt Codex shows in its agent picker); it carries no logic of its own.
+
+### What works across agents today
+
+`scope`, `audit` and `architect` keep everything the next session needs in project files, so you can start in one agent and continue in the other. The other six skills are unchanged from the original in this respect: they run, and their frontend support is intact, but they have not been reviewed yet for switching agents or for mixed .NET repositories (see the known gap under `test` below).
 
 ## Where to start
 
@@ -79,7 +170,7 @@ The gate is layered, not magic: `/architect` names the source of every value a f
 | App code | your source tree | develop |
 | Human docs | PR body, CHANGELOG.md, `docs/releases/`, `docs/postmortems/` | document |
 
-If `docs/` is a published docs site, these move to `.workflow/` so they do not ship with your site. Because state lives in files, each skill suggests `/clear` at handoffs, so a fresh session reads from disk again and long chats do not pile up cost.
+If `docs/` is a published docs site, these move to `.workflow/` so they do not ship with your site. Because state lives in files, each skill suggests a fresh session at handoffs, so the next one, in either agent, reads from disk again and long chats do not pile up cost.
 
 ## Skill reference
 

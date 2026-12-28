@@ -1,8 +1,14 @@
-# Tool skills & MCP sweep (offer matching Agent Skills and MCP servers)
+# Tool skills & MCP sweep
 
-Read this for a new project or workspace and for a whole-repo scan, once the real stack is known from the manifests. `/architect` offers when a tool is chosen; this covers whatever is already installed. Agent extensions the engineer picks here are the one thing `/audit` may install, never project packages, tooling or a test runner.
+Only install approved agent extensions. Once manifests or governing records establish the stack, check `AGENTS.md` and governing `Agent extensions:` records per `SKILL.md`. Ignore superseded, not adopted, unlisted children, unlinked drafts and other products. Carry verified answers into Step 4. Nothing open → skip discovery. Explicit updates still require the checks below.
 
-An `Agent extensions:` line in the governing stack spec's `## Follow-up` is an answer `/architect` already got. Its `declined` tools count as declined and its `installed` skills as installed once found on disk: record them per Step 4 and ask only about the rest, `postponed` included. Nothing left → no question.
+<!-- INSTALL-TARGET:START (identical in /architect and /audit) -->
+**Local check before discovery.** Use targets explicitly requested now, else the project's stated policy. Folders and past installs show history only. If intent is unclear or policies conflict, ask once when evaluating partial coverage or an actual pick: Claude Code, Codex, Both or other. Recommend Both for a dual client project, else the current client. Silence → postpone.
+- Honor applicable declines. For updates limit work to the requested picks. Check each intended client's skill path and source separately. Unknown → unverified. All covered → skip discovery. Explicit update → use Step 1 Name for the requested source and check shared impact below. Missing from some or all targets with one applicable recorded source → name that skill, source and missing clients in Step 1. Recommend reinstalling from there first, without a new search. Include known gaps in Step 3 even if discovery fails. Ask before choosing between conflicting sources. Missing without a usable source or postponed without a known pick → unresolved, eligible for discovery with consent. Keep declines specific to the offer. A recorded source is unverified until checked. Ask before replacing a different origin.
+- Check MCP tools in this session only. Keep another client's connection record. Mark yours unverified if unseen. Mention it if relevant, no repeat search or connection offer unless requested.
+- **Before any install or update**, resolve physical destinations across clients, including parent symlinks and Windows junctions. A single `-a` can update both clients or split a shared install. If an unselected client would change or sharing would break, show paths and ask: postpone (recommended to preserve both), approve the precise shared change, or isolate if verified safe. Never unlink automatically. Unclear impact, silence or unsafe separation → postpone.
+- Require consent below and approval of each pick and affected targets. From repo root: `npx skills add <owner>/<repo> -p --skill <skill> -a <agent> -y` (repeat `-a` per approved target). Recheck paths, links and versions for all clients and report actual coverage. No installer → give the command and postpone.
+<!-- INSTALL-TARGET:END -->
 
 ## Step 1: Ask first (the consent gate)
 
@@ -10,32 +16,22 @@ An `Agent extensions:` line in the governing stack spec's `## Follow-up` is an a
 **Asking is mandatory. Searching is not.** Nothing is searched, fetched, installed, or spawned for Agent Skill and MCP discovery until the engineer has picked. Offer four choices: find them for me, I will name the ones I want, no and record the decline, or not now. Only the first may run a search command. Never silently skip the offer, and never run a search before the engineer agrees to one.
 <!-- TOOL-CONSENT:END -->
 
-Say in your own words why it is worth doing: an Agent Skill teaches the agent a tool's real conventions so the build follows them, and an MCP server gives live access to the real system rather than assumptions. Then ask (capability first: `AskUserQuestion` on Claude Code, else the same options as plain text; exactly one recommended; the picker adds its own free text option):
+Explain conventions (skills) and live access (MCP). Ask "Want me to find Agent Skills and MCP servers for this stack?" Recommend Find for unresolved tools, otherwise Name to reuse known picks.
+1. Find them → Step 2 for unresolved tools only, then Step 3 including known gaps.
+2. Name them → no search. Confirm named picks with `npx skills add <owner>/<repo> --list` where practical, then apply the install rule and record.
+3. Decline → record the decline only.
+4. Later or no answer → record as postponed only.
 
-- **question**: "Want me to find Agent Skills and MCP servers for this project's stack?"
-- **header**: "Agent skills"
-- **options**:
-  1. `Yes, find them for me` (recommended): "I'll search the registry for what this project already uses, then show you what I find. Nothing installs without your pick."
-  2. `I'll name the ones I want`: "Tell me which skills or servers, and I'll add exactly those. No searching."
-  3. `No, skip it`: "Build without them. I'll record the decline so nothing offers them again."
-  4. `Not now, later`: "I'll note the candidates in the report so you can add them when you want."
+## Step 2: Discover (only after `Yes`)
 
-`Yes` → Steps 2 to 4. `I'll name the ones I want` → no search: confirm each with `npx skills add <owner>/<repo> --list` where practical, install only those per Step 3, then Step 4. `No, skip it` → only record the decline per Step 4. `Not now, later` → only name the candidate tools in the report.
+After consent, use one web helper per `SKILL.md` in background when possible. Return compact candidates by technology before the offer.
+- Cover runtime, framework, routing, UI, database, ORM, auth, payments, email, storage, search, queues, AI and vector databases, testing, monitoring and hosting as applicable. Use public names and aliases from manifests including central NuGet versions. Never send private names, feeds or values.
+- For unresolved tools reuse `docs/.agent-cache/tool-discovery/<slug>.md` under 30 days old or run `npx skills find <tool>`. Retry aliases, retain credible results, confirm via `npx skills add <owner>/<repo> --list` where practical. MCP: connector list then web. No CLI → web. Offline → disclose, postpone unresolved searches and continue to Step 3. Never invent results. Max 5 web searches and 8 pages.
 
-## Step 2: Discover (only after `Yes, find them for me`)
+## Step 3: Offer, then install the picks
 
-The registry CLI needs Node.js. Without `npx`, or offline, use web search if you have it; otherwise say discovery was not possible, list the tools worth a manual look, and finish the audit. Never install Node.js for this and never present a candidate you did not find.
-
-- Build a `TOOL_DISCOVERY_SET` first, covering every layer the project really uses: runtime, framework, router, styling or UI kit, database, ORM, auth, payments, email, storage, search, queues, AI or vector DB, testing, observability, hosting. Include public package names and common aliases from the manifests (npm, NuGet `PackageReference` and `Directory.Packages.props`, PyPI, Go modules and so on). Search with public names only: never a private package, feed URL, company name or config value.
-- **Run it in the background, keep working.** Hand the set to a read only discovery subagent, its model set explicitly to a fast, low cost tier, never the session model (Claude Code: the `researcher` type; not installed → a general subagent with the same brief). It returns ONLY the compact candidate list, grouped by technology, minus installed and declined. Greenfield: start it right after the consent pick so searches overlap the standards questions; collect the result just before the offer. Fallbacks: no background support → same subagent, blocking; no subagent → search inline; no search capability → skip and note in the report.
-- For each item not already covered by an installed skill or connected MCP (`npx skills list`, your connector list) or recorded as declined in `AGENTS.md`: detect Agent Skills with `npx skills find <tool-or-package>`; if weak, retry aliases from package or org names; collect every credible candidate and confirm with `npx skills add <owner>/<repo> --list` when practical. Detect MCP servers from the connector list first, else search `"<tool>" "MCP server"`.
-- One discovery subagent in total, not one per tool. Max 5 web searches and 8 fetched pages total, official registry and docs first. Reuse `docs/.agent-cache/tool-discovery/<slug>.md` if under 30 days old, after filtering installed and declined items.
-
-## Step 3: Offer what you found, then install what is picked
-
-- Offer Agent Skills as one panel allowing several picks: "Install relevant Agent Skills for this stack?", every found skill grouped by technology, plus skip and decline. Then MCPs separately, as optional: "Optional MCP servers that could help this stack", plus skip and decline. Never install or connect automatically. Found nothing? Say so and move on.
-- Install each selected skill by name: `npx skills add <owner>/<repo> --skill <skill> -y`. Without `--skill`, `-y` can pull in every skill in that repo. Connecting an MCP is a user config step (their MCP or connector settings, e.g. `claude mcp add …`); you can't do it for them, so point them there.
+Offer grouped skills then MCPs as separate multi selections with skip and decline. Report empty results. Apply the install rule above. The engineer connects MCPs per client (`claude mcp add`, `codex mcp add` or settings).
 
 ## Step 4: Record
 
-Carry `INSTALLED_SKILLS` / `MCP_SERVERS` / `DECLINED_TOOLS` into the `## Agent skills` section of the `AGENTS.md` you write, in the exact format `agent-prompt.md` gives: one bullet per installed skill, plus compact `Declined:` and `MCP servers:` lines. Use the project's real skills dir, never a hardcoded Claude only path. Declines stop a later run offering them again. Project wide tech at root; area specific in the nested area doc.
+Record picks, declines and postponed tools under `## Agent skills`, in the exact format and place `agent-prompt.md` gives.

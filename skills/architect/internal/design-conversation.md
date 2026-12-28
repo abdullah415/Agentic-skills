@@ -100,9 +100,9 @@ The full walk: ask for the **entities**, then per entity the **fields** (type, r
   - `Sources only (named project sources and practices, no web fetch)` → `sources`
   - `Sources plus web verified links` → `sources+links`. For a greenfield stack decision, recommend this one instead: it also checks the current tool landscape before the options are shown.
 
-  On `sources+links` with web tools, one read only `researcher` runs once: undecided layers only, public technology names only, max 5 searches / 8 pages, official docs first, reply under 40 lines. Reuse or write `docs/.agent-cache/research/<slug>.md` (fresh for 30 days). No web tools → proceed from knowledge and flag the staleness.
+  On `sources+links` with web tools, one web helper runs once (*Portability* in `SKILL.md`; none → you search inline): undecided layers only, public technology names only, max 5 searches / 8 pages, official docs first, reply under 40 lines. Reuse or write `docs/.agent-cache/research/<slug>.md` (fresh for 30 days). No web tools → proceed from knowledge and flag the staleness.
 
-  **Agent Skills & MCP servers.** When the conversation settles one or more NEW tools, read `internal/tool-discovery.md` and follow it before you write the spec. It asks first, and nothing is searched until the engineer says yes. No new tool → skip the file.
+  **Agent Skills & MCP servers.** When the conversation settles NEW tools or the engineer requests an extension update during design, read `internal/tool-discovery.md` and follow it before you write the spec. It asks first, and nothing is searched until the engineer says yes. Neither → skip the file.
 
 **Stage (d): Interfaces (walk each one the feature really has).** First list them, never adding one the feature does not need: a scheduled job gets no endpoint, a UI change gets no API. Then settle what is open for each:
 

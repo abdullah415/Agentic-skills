@@ -1,13 +1,11 @@
 # Audit Mode: new project or new workspace (Phase 1)
 
-Trigger: every workspace is `new`, or one `new` workspace inside another phase. In that second case ask for that workspace only, and the other phase still decides what may be written.
-
 ## Step 1: Work out what is still open
 
 Read, in this order: the scaffold (manifests, config, installed tools, scripts, CI), the scope's constraints, the governing stack spec, the root and nested `AGENTS.md`. A topic any of them settles is not a question: record it. Ask every consequential choice still open, and nothing else.
 
 - Ask a shared choice once for the repo, a stack specific one once per stack, naming the workspace in the question.
-- Panels of up to 4 per round, as many rounds as it takes. Each has exactly one `(recommended)` option with a one line why, options worded for the real language and framework, and a free text slot last (Claude Code's picker adds "Other"; in plain text add it yourself).
+- Panels of up to 4 per round, as many rounds as it takes. Each has exactly one `(recommended)` option with a one line why, options worded for the real language and framework, and a free text slot last (Claude Code's picker adds it).
 - An installed or template provided tool is the recommended option, or not asked about at all.
 
 ## Step 2: Ask
