@@ -19,7 +19,7 @@ List the tracked, untracked and relevant ignored files, manifests, lockfiles, so
 | A .NET solution that needs a project | That project from its template, added to the solution (`dotnet sln <solution> add <project>`), with only the references the decision names |
 | Several workspaces, some scaffolded | Only the missing ones, registered in the existing workspace config |
 | A partial or interrupted scaffold | Compare it with what the initializer produces and add what is missing. Don't rerun over it. A file you can't explain is the engineer's |
-| Everything already there | Nothing. Go to section 5 |
+| Everything already there | Nothing. It may never have been built: section 5 decides, not the files |
 
 - **Boundary**: the selected product only, and only what the first slice under the build approach needs. Later services wait for their feature: name them in the report. A separate repository per service is a boundary the decision must state: work only in the one asked for.
 - **Ask first** when a target folder already holds something else, the layout or project names are not settled, the decision contradicts the code, or an existing file has to change beyond registering the new project (solution, workspace config). Otherwise state the plan (folders, commands) and go on.
@@ -27,7 +27,7 @@ List the tracked, untracked and relevant ignored files, manifests, lockfiles, so
 
 ## 3. Tools
 
-Check what the plan needs: runtime and SDK versions against the decision (`node --version`; `dotnet --list-sdks` against `global.json` and the target framework), the package manager (lockfile, then the `packageManager` field, then the decision), access to the package source. Missing → name it, install nothing globally, create only the workspaces whose tools are there, leave the box open.
+Check what the plan needs: runtime and SDK versions against the decision (`node --version`; `dotnet --list-sdks` against `global.json` and the target framework), the package manager (lockfile, then the `packageManager` field, then the decision), access to the package source. Missing → name it, install nothing globally, create only the workspaces whose tools are there (no generic stand in for the rest), leave the box open.
 
 ## 4. Create
 
@@ -40,12 +40,16 @@ Check what the plan needs: runtime and SDK versions against the decision (`node 
 
 ## 5. Prove it runs
 
-Build every workspace you created, and every existing one whose shared files you touched. Then start it where the `Done when` asks for a boot. Read the startup code first: one that migrates, seeds or calls a live service follows *Database writes* in `SKILL.md`. Stop what you started. Generated files prove nothing by themselves: say "starts" only when you saw it start.
+Every workspace this scaffold asks for needs its own proof, **whoever created it**: you, another agent, or an earlier run that stopped. Also build an existing workspace whose shared files you touched. No others.
+
+Reuse a check only when an evidence note says that check passed there and nothing it covers changed since (code, config, lockfile, shared files). No note, a failure, or an older state → run it now, even if you created nothing.
+
+Build it. Then start it where the `Done when` asks for a boot. Read the startup code first: one that migrates, seeds or calls a live service follows *Database writes* in `SKILL.md`. Stop what you started. Report each claim on its own: files exist · dependencies restored · builds · starts (only when seen) · live integrations, which stay unproven here.
 
 ## 6. Record and report
 
-- Tick the scaffold box only when the requested structure exists and its build (and start, where asked) succeeded. Otherwise leave it open. Either way add the evidence note and fill `code in <path>`.
-- Feature → `in-progress`, linked spec `Proposed` → `In Progress`. All boxes ticked → offer `done`, which moves the spec to `Accepted`.
+- Tick the scaffold box only when the requested structure exists and every required build (and start, where asked) has that proof. A check that failed or could not run leaves it open. Either way add the evidence note and fill `code in <path>`.
+- A `planned` feature → `in-progress` (`done` stays `done`), linked spec `Proposed` → `In Progress`. All boxes ticked → offer `done`, which moves the spec to `Accepted`.
 
 ```
 **Scaffolded <workspaces>: <what ran and its result>.**

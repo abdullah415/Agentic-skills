@@ -34,6 +34,22 @@ Gates, then acts: no upfront question rounds like `/architect`. Infer from the s
 
 ## Project context
 
+**Scan first, read second.** This comes before every other read, on every route: feature, resume, tooling, scaffold, git. It is also the first thing in every helper's brief, pattern included.
+
+1. **List paths only**: `git ls-files`, a filename search, `git status --short`. Show no contents yet.
+2. **Scan each file you are about to open**: `AGENTS.md`, `AGENTS.override.md`, `CLAUDE.md` and what they import, at root and nested, then scope, specs, notes and logs. Only line numbers may come out:
+```sh
+P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([^a-z0-9(]*[:=]|[^a-z0-9(]+(is +)?[^ ]*[0-9])|token(_[a-z0-9_]+)?[^a-z0-9(]*[:=]|(api|access|auth) ?token +(is +)?[^ ]*[0-9]|authorization[^a-z0-9]*[:=]|(bearer|basic) +([^ ]*[0-9_=]|[^ ]{16})|://[^ ]*@|eyJ[a-z0-9_-]{10}|private key'
+grep -niE "$P" "$FILE" | cut -d: -f1            # PowerShell: (Select-String $P $FILE).LineNumber
+sed -nE "${N}s#($P).*#[hidden]#Ip" "$FILE"      # hit line N, up to where the value starts
+```
+3. **Read around the hits.** Every other line reads normally: `GetToken()`, `Sms:ApiKey`, "design tokens" are facts, not secrets. Of a hit, read only the part before the value, or find the fact in the code. What stays hidden is *not established*, never "does not exist".
+
+- No `grep` or `sed` → any search that returns only positions or a count, never the line.
+- A diff, a log and command output are contents too: `git diff | grep -niE "$P" | cut -d: -f1` before you show one. Pass no secret as an argument.
+- **Files that hold values** (`.env*`, `appsettings*.json`, `local.settings.json`, `NuGet.config`, `.npmrc`, compose, CI and MCP config) stay out of bulk reads and searches. Take key names only (cut at the `=` or `:`), then the one harmless value you need. Never open a private key.
+- No value goes into chat, a brief, a commit, a spec, a note or any file. What your agent loaded before this skill started is outside your control: don't repeat it.
+
 <!-- PROJECT-CONTEXT:START (identical in /scope, /audit, /architect and /develop; edit all or none) -->
 **Start at the repository root** (`git rev-parse --show-toplevel`). Without Git use the topmost project folder, asking if unclear. Run `git -C "<root>" ls-files --cached --others --exclude-standard`. Check ignored context files and `.workflow/` directly.
 - Scope, `code in` and the request define the product. Only a named area narrows it. Include shared context. Give code helpers the absolute root, whole product or named area and expected workspaces. Check their map against manifests and scope. Scan gaps yourself before drawing conclusions. Exclude installed `.agents/skills/` and `.claude/skills/` from application discovery.
@@ -43,18 +59,11 @@ Gates, then acts: no upfront question rounds like `/architect`. Infer from the s
 - **Secrets**: before reading context or imports, scan for credential assignments, token prefixes, URL credentials and private key headers. Return line numbers only. Read around hits. A method name like `GetToken()` alone is safe. Never expose values in output, files or briefs.
 <!-- PROJECT-CONTEXT:END -->
 
-**Secrets while building.** Files that hold values (`.env*`, `appsettings*.json`, `local.settings.json`, `NuGet.config`, `.npmrc`, compose, CI and MCP config) stay out of bulk reads and searches. Take key names only (cut at the `=` or `:`), then the one harmless value you need. Never open a private key. Before the first read of a context file, spec, note or log, get the risky line numbers:
-```sh
-P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([^a-z0-9(]*[:=]|[^a-z0-9(]+(is +)?[^ ]*[0-9])|token(_[a-z0-9_]+)?[^a-z0-9(]*[:=]|(api|access|auth) ?token +(is +)?[^ ]*[0-9]|authorization[^a-z0-9]*[:=]|(bearer|basic) +([^ ]*[0-9_=]|[^ ]{16})|://[^ ]*@|eyJ[a-z0-9_-]{10}|private key'
-grep -niE "$P" "$FILE" | cut -d: -f1    # PowerShell: (Select-String $P $FILE).LineNumber
-```
-Every other line reads normally. Of a hit, read the part before the value, or find the fact in the code. Commands print too: pass no secret as an argument and filter output that echoes a connection string. No value goes into chat, a brief, a commit, a spec or a note.
-
 ## Portability (any OS, any agent)
 
 Any Agent Skills client on macOS, Linux, Windows; use its own file tools. Bundled files are relative to this skill's folder. A missing CLI, SDK or package source is reported, never installed globally.
 
-- **You write all code on the main thread.** Helpers only read: the installed specialist (code: Claude Code `scout`, Codex `explorer`; web: `researcher`) → a general read only subagent, same brief → you, inline and bounded. Cheapest model where you can choose one. No background support → one after another. No web helper but web access → look it up yourself. No web → build from knowledge, say so. Brief: absolute root, product, workspaces, exact task, the *Secrets* rules. Check the returned map against the workspaces you know and fill gaps before relying on it. Never report a helper, check or independent review that did not run.
+- **You write all code on the main thread.** Helpers only read: the installed specialist (code: Claude Code `scout`, Codex `explorer`; web: `researcher`) → a general read only subagent, same brief → you, inline and bounded. Cheapest model where you can choose one. No background support → one after another. No web helper but web access → look it up yourself. No web → build from knowledge, say so. Brief: absolute root, product, workspaces, exact task, the *Scan first* rules. Check the returned map against the workspaces you know and fill gaps before relying on it. Never report a helper, check or independent review that did not run.
 - **Extensions**: `## Agent skills` lists what was chosen, not what your session has. Check the skill is on disk where your agent reads, or the server's tools are visible. Missing → use the convention the files state, say so, install nothing.
 - **Questions**: your picker (`AskUserQuestion` on Claude Code), else the same options as plain text with a free text one last, then wait. No answer is not consent: do nothing that depends on it.
 - **Commands**: files always hold `/develop <feature>`, every skill finds boxes by that text. In chat use your agent's form: `/develop` in Claude Code, `$develop` in Codex, else name the skill. Same for every command you suggest.

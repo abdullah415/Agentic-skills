@@ -36,9 +36,17 @@ Settings: `integration`, `branch prefix` (default `feat/`), `commit` (`per-miles
 - `manual` → never stage or commit; the engineer does.
 
 **Stage by name.** `git add -- <file> …` for files this work created or changed, its scope and spec ticks included. Never `git add .`, `-A` or `commit -a`. Leave out secrets, env files, build output (`node_modules`, `bin/`, `obj/`, `.next`) and config you did not mean to change.
-- A file that already had changes before you → stage only your hunks (`git apply --cached` with a patch of them). Cannot separate them cleanly → leave the file out and ask.
-- Something was already staged → don't sweep it in: commit your files by path (`git commit -m … -- <files>`). With a mixed file on top → ask.
-- Look at exactly what will be committed before you commit. A hook fails → report it, fix only what is yours.
+Compare with the list you kept, then per file:
+
+| The file | Nothing staged by others | Others' work is staged |
+|---|---|---|
+| Only your changes | `git add -- <file>`, then commit | `git add -- <file>` if it is new, then `git commit -m … -- <your files>`. Their staged work stays staged |
+| Mixed with changes that are not yours, separate hunks | Stage your hunks only (`git apply --cached`), then a plain `git commit` | Leave it uncommitted and ask |
+| Mixed, and you can't tell the hunks apart | Leave it uncommitted and ask | Same |
+
+- **`git commit -- <file>` takes the whole file from the working tree, not what you staged.** Never use it, or `git add`, on a mixed file. A file that is partly staged is mixed.
+- **Right before the commit** look again: `git status --porcelain`, then `git diff --cached` (`git diff HEAD -- <files>` for a commit by path), scanned first (*Scan first* in `SKILL.md`). Something in it is not yours, or a file changed since you last read it → don't commit, ask. Never unstage or stash their work to make room.
+- A hook fails → report it, fix only what is yours.
 
 **Message**: a one line Conventional Commit subject, no prose body (the why lives in the spec and the PR), unless the project has its own convention. Type from the work (`feat`, `fix`, `refactor`, `test`, `chore`), optional scope, imperative summary: `feat(auth): add session persistence`.
 

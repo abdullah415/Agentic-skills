@@ -31,11 +31,13 @@
 //     each carries the PROJECT-CONTEXT block, its Codex prompt invokes `$<skill>`,
 //     and an install line that names a skill also names its target agent.
 // 12. Install commands in the repo docs point at this fork, not at the original.
-// 13. Bundled references resolve: a path into a skill's own subfolder exists, and
-//     every bundled `.md` is named by another file of its skill, so none is orphaned.
+// 13. Bundled references resolve: every `.md` a skill names is one of its own files or
+//     a known project file (`PROJECT_FILES`, `PROJECT_DIRS`), so a misspelled folder or
+//     guide fails, and every bundled `.md` is named by another file of its skill.
 // 14. No instruction file hardcodes who authored a commit (`Co-Authored-By: <name>`).
 //     Several agents run these skills, so a fixed name credits the wrong one.
-// 15. The secret scan pattern (`P='...'`) is the same in every skill that carries it.
+// 15. The secret scan (`P='...'`) stands exactly once, well formed, in every skill that
+//     must carry it (`SECRET_SCAN_SKILLS`), and is the same wherever it appears.
 //
 // Budgets (rule 5) are also reported as utilization on every run, and anything
 // above WARN_AT is called out while it is still passing. See BUDGET POLICY below.
@@ -447,30 +449,68 @@ for (const rel of ['README.md', 'CLAUDE.md', 'docs/workflow-guide.md']) {
   }
 }
 
-// Rules 13 to 15 — bundled references, commit attribution, the shared secret scan.
-const scanPatterns = new Map(); // pattern -> first file that carries it
+// Rule 13 — the `.md` files a skill may name without shipping them: what the workflow
+// reads or writes in the consumer's project. A new one belongs in these lists.
+const PROJECT_FILES = new Set([
+  'agents.md', 'agents.override.md', 'claude.md', 'claude.local.md', 'design.md',
+  'verify.md', 'rationale.md', 'index.md', 'scope.md', 'changelog.md',
+]);
+const PROJECT_DIRS = ['docs/', '.workflow/'];
+const bundled = new Set(sizes.map(s => s.rel)); // exact case, also on Windows and macOS
+
+function resolves(skill, ref, line) {
+  if (bundled.has(`${skill}/${ref}`)) return true;
+  if (PROJECT_FILES.has(ref.split('/').pop().toLowerCase())) return true;
+  if (PROJECT_DIRS.some(dir => ref.startsWith(dir))) return true;
+  // `NNNN-title.md`, `<epic>.md`: a pattern, not a file. A plain folder in front of
+  // one (`templates/<type>.md`) still has to be ours.
+  const [first, ...rest] = ref.split('/');
+  const isPattern = part => /[<>*${}]|NNNN|^\d{4}-/.test(part);
+  if (isPattern(first) || (first === '..' && rest.some(isPattern))) return true;
+  if (rest.some(isPattern)) return sizes.some(s => s.rel.startsWith(`${skill}/${first}/`));
+  // A bare name listed beside its folder: `templates/`: ... (`pr.md`, ...).
+  return !rest.length && Array.from(line.matchAll(/`([\w-]+\/)`/g)).some(m => bundled.has(`${skill}/${m[1]}${ref}`));
+}
+
 for (const { rel } of sizes) {
   const skill = rel.split('/')[0];
   const text = readText(join(SKILLS_DIR, rel));
-  // Only paths into a real subfolder are ours: `design.md` or `web/AGENTS.md` are project files.
-  for (const ref of new Set(Array.from(text.matchAll(/`((?:[\w-]+\/)+[\w-]+\.md)`/g), m => m[1]))) {
-    if (!existsSync(join(SKILLS_DIR, skill, ref.split('/')[0]))) continue;
-    if (!existsSync(join(SKILLS_DIR, skill, ref))) violations.push(`${rel}: \`${ref}\` does not exist in this skill`);
+  const broken = new Set();
+  for (const line of text.split('\n')) {
+    for (const [raw] of line.matchAll(/[\w./<>*$@{}-]*\.md\b/g)) {
+      const ref = raw.replace(/^@/, '').replace(/^\.\//, '');
+      if (!resolves(skill, ref, line)) broken.add(ref);
+    }
+  }
+  for (const ref of broken) {
+    violations.push(`${rel}: \`${ref}\` does not exist in this skill (a project file? add it to PROJECT_FILES)`);
   }
   if (!rel.endsWith('/SKILL.md')) {
     const name = rel.split('/').pop();
     const named = sizes.some(o => o.rel !== rel && o.rel.startsWith(`${skill}/`) && readText(join(SKILLS_DIR, o.rel)).includes(name));
     if (!named) violations.push(`${rel}: no other file of the skill names it, so no run can reach it`);
   }
+  // Rule 14
   if (/Co-Authored-By:\s*\w/i.test(text)) {
     violations.push(`${rel}: hardcodes a commit author — name only the agent that really did the work`);
   }
-  const pattern = text.match(/^\s*(P='.*')\s*$/m)?.[1];
-  if (pattern) scanPatterns.set(pattern, scanPatterns.get(pattern) ?? rel);
 }
-if (scanPatterns.size > 1) {
-  violations.push(`the secret scan pattern has drifted between ${[...scanPatterns.values()].join(' and ')}`);
+
+// Rule 15 — a skill that reads the project's own files needs the scan spelled out. With
+// a copy missing there is nothing to compare, so presence is checked on its own.
+const SECRET_SCAN_SKILLS = ['architect', 'develop'];
+const scans = sizes.flatMap(({ rel }) =>
+  Array.from(readText(join(SKILLS_DIR, rel)).matchAll(/^[ \t]*(\$?P[ \t]*=.*)$/gm), m => ({ rel, line: m[1].trimEnd() })));
+for (const { rel, line } of scans) {
+  if (!/^P='[^']+'$/.test(line)) violations.push(`${rel}: malformed secret scan assignment — it must read P='<pattern>' on one line`);
 }
+for (const skill of SECRET_SCAN_SKILLS) {
+  const count = scans.filter(s => s.rel.startsWith(`${skill}/`)).length;
+  if (count === 0) violations.push(`${skill}: missing the secret scan assignment (P='...')`);
+  if (count > 1) violations.push(`${skill}: defines the secret scan ${count} times — keep one and point to it`);
+}
+const drifted = scans.find(s => s.line !== scans[0].line);
+if (drifted) violations.push(`the secret scan pattern has drifted between ${scans[0].rel} and ${drifted.rel}`);
 
 const failed = violations.length > 0;
 if (failed) {

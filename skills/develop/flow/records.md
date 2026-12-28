@@ -61,11 +61,15 @@ _Steps derived from spec NNNN acceptance criteria. `/check verify` runs these; `
 
 **Promote a single file spec** (`NNNN-title.md` → `NNNN-title/index.md`). The file moves whole: same content, status and history. Do not split out a `rationale.md`; `/architect` does that if it wants to.
 
-1. Look, change nothing yet: does `NNNN-title/` exist? Which files link to the old path (search scope files, specs, `AGENTS.md`, `CLAUDE.md`, docs and code comments for the filename)? Which relative links inside the spec break one folder deeper?
+1. **Look, change nothing yet.** Does `NNNN-title/` exist? Which files link to the old path (search scope files, specs, `AGENTS.md`, `CLAUDE.md`, docs and code comments for `NNNN-title`)? Which relative links inside the spec break one folder deeper? List each one as file, exact old text → exact new text, `#anchor` kept. This is your undo list: keep it in the session, write no backup files.
 2. Folder already there, two specs with that number, or a link you cannot resolve → stop, keep the steps in the report and say why.
 3. Ask, naming the move and every file whose link changes: `Move it and save` (recommended) · `Just show the steps`. No answer → don't move, show the steps.
 4. Read the spec and those files again. Changed since step 1 → start over from there.
-5. Move it, fix the relative links inside it, repoint only the link targets you listed, write `verify.md`.
-6. Search for the old path again and open each changed link. One is broken → fix it, or move the file back and say so.
+5. Move it, fix the relative links inside it, repoint only the links you listed, write `verify.md`.
+6. **Check**: every link on the list opens, inside the spec and pointing to it, anchors too. Nothing names the old path any more. `verify.md` is in the new folder.
+7. **Something failed** → finish it only when the fix is clear and inside what was approved. Otherwise undo the whole move. Putting the spec file back alone breaks the links again.
+   - First see whether all of it can be undone: each new text on your list is still there, `verify.md` is as you wrote it, the old path is free. Someone changed one of these → change nothing more, and report what is inconsistent now and what they need to decide. Their other edits in the same files are no obstacle, they stay.
+   - Then go backwards through what you really did: delete the `verify.md` you made, put every old link text back, in the other files and in the spec, move the spec to its old path, and remove the folder if you made it and it is empty.
+   - Check as in step 6, now for the old paths, before you say it is undone. Ticks and evidence notes from before the move stay. Show the steps in the report.
 
 Never create a spec just to hold verify steps.

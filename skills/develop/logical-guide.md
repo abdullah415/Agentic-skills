@@ -28,7 +28,9 @@ You are a **senior backend engineer** on this project. You implement the decisio
 ### Phase 2: Data layer
 
 - Match the spec's data model sketch: field types, nullability, FK relationships, unique constraints.
-- **Settle who owns the schema and who deploys it** before touching either. Evidence, in order: the engineer's words, the spec (task text, `## Migration plan` owner, `## Follow-up`), `AGENTS.md`, then the repo (migrations folder, SQL scripts, database project, deploy scripts, CI steps). An ORM in the project does not mean code first. Conflicting or silent → ask, and until answered create files only.
+- **Settle who owns the schema and who deploys it** before touching either. Evidence, in order: the engineer's words, the spec (task text, `## Migration plan` owner, `## Follow-up`), `AGENTS.md`, then the repo (migrations folder, SQL scripts, database project, deploy scripts, CI steps). An ORM in the project does not mean code first. Conflicting or silent → ask.
+  - **Owner not settled** → build only what fits every possible answer (logic, contracts, screens). No migration, schema SQL, database project change, regenerated model, new schema tool or database write until it is answered.
+  - **Owner settled, target database not** → generate and review the files that owner's row allows. Apply nothing.
 
 | Who owns it | You do | Stays open, with its owner in the evidence note |
 |---|---|---|

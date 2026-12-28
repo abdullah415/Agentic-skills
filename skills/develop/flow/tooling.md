@@ -16,7 +16,9 @@ Compare every line with the real config, manifests and scripts before you change
 | Line | Do |
 |---|---|
 | `configured` | Leave it. It is missing or clearly different on disk → report the mismatch and ask. Don't reinstall on your own |
-| `install` | Apply exactly that choice. Already there and matching → change nothing, report it as configured |
+| `install`, missing or partly there | Apply exactly that choice, only the missing part |
+| `install`, already there and matching | Change nothing, reinstall nothing. Run its check (section 4) unless a current evidence note shows it ran on this config |
+| `install`, there but different | Show both and ask. Never overwrite it |
 | `deferred`, `declined` | Skip. The line stays |
 | `undecided` | Skip and report. Ask only when an approved line cannot be set up without it |
 | Testing, any wording: `chosen, not set up yet`, or an older `Vitest: install`, `xUnit: install`, `Playwright: install` | Never set up here. `/test` owns the runner and its libraries. An older `install` line → say the record is outdated, leave it as it is, point to `/test` |
@@ -39,11 +41,12 @@ Run each tool with the project's own command: lint, format check, typecheck or b
 
 ## 5. Record and report
 
-- Tick `Install the tooling` only when every approved `install` line of the product, shared ones included, is in place and ran. A single workspace run, or something pending or failed → leave it open. Either way add the evidence note, naming the workspaces. Feature → `in-progress`; both boxes ticked → offer `done`.
-- `AGENTS.md` stays as it is. Say which `install` lines are now true, so `/audit` can record them. Running this again finds them in place and changes nothing.
+- Tick `Install the tooling` only when every approved `install` line of the product, shared ones included, is in place and ran. A single workspace run, or something pending or failed → leave it open. A box already ticked stays ticked. Either way update the evidence note per workspace: replace the entry of what you ran, keep the others. A `planned` feature → `in-progress`, `done` stays `done`; both boxes ticked → offer `done`.
+- `AGENTS.md` stays as it is. For each `install` line that is now true, give the engineer the exact line to put there, in their file: `- TypeScript strict: configured, keep`. An old line does no harm: this skill and `/audit` go by the config and the evidence note.
+- **Next**: the `/audit` box still open although its choices are recorded → `/scope`, which reconciles it. Not `/audit` again. Else the next unticked box.
 
 ```
 **Tooling for <workspaces>: <N> configured, <what ran and its result>.**
-Next: <the scope's next unticked box>
-Configured: <…> · Pending: <what, waits on whom> · Skipped: <deferred, declined, undecided, test runner → /test> · Failed: <what, error>   (omit empty ones)
+Next: <see above>
+Configured: <…> · Pending: <what, waits on whom> · Skipped: <deferred, declined, undecided, test runner → /test> · Failed: <what, error> · Outdated in `AGENTS.md`: <file: exact new line>   (omit empty ones)
 ```
