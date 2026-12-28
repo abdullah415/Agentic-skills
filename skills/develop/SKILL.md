@@ -12,7 +12,7 @@ Write everything this skill produces, files and messages alike, in plain simple 
 
 ## What this skill does
 
-The builder: turns a spec plus project conventions into working code. Tracks: **UI** (components, pages, layouts), **Logical** (APIs, services, data layers, business logic, integrations), or both. Two operations have their own flow: **scaffold** and **tooling**. Step 0 gates on the spec so load bearing choices (an auth approach, a payment provider) are decided in `/architect`, not silently invented partway through the build.
+The builder: turns a spec plus project conventions into working code. Tracks: **UI** (components, pages, layouts), **Logical** (APIs, workers, jobs, command line tools, libraries, data layers, integrations), or both. Two operations have their own flow: **scaffold** and **tooling**. Step 0 gates on the spec so load bearing choices (an auth approach, a payment provider) are decided in `/architect`, not silently invented partway through the build.
 
 Gates, then acts: no upfront question rounds like `/architect`. Infer from the spec, `AGENTS.md` and codebase, recommend local implementation choices, and ask only what the design left open.
 
@@ -29,7 +29,7 @@ Gates, then acts: no upfront question rounds like `/architect`. Infer from the s
 
 - **Before each write to a shared file** read it again and change only the intended lines. Someone else changed that record → do not overwrite it, show what moved and ask.
 - **Missing work.** Splitting an approved task into steps is yours, inside that task. Work that changes approved behavior, a criterion, a contract or the design goes to `/architect <feature>: <what is missing>`, never quietly into the plan.
-- **Evidence note**, at the end of each box you worked on, ticked or not: date, what ran and where, the result, what is unproven or waited for and from whom, e.g. `(2026-01-15: dotnet build src/Api passes; migration not applied, waits on the DBA)`. Replace the old note, no logs or secrets. The next session, in any agent, resumes from these notes.
+- **Evidence note** at the end of each box investigated, even when blocked before coding. Record date, workspace, check, target and result. Open → include what exists, what remains unproven and who acts next, e.g. `(2026-01-15: api, dotnet build src/Api passed. AddOrders generated and reviewed. DBA deployment pending, live schema unchecked.)` Replace the prior note. No logs or secrets.
 - **`done` is the engineer's call.** Offer it, never gate on it, set it only on their yes. Record skipped stages as skipped. A blocked or unproven criterion stays reported as unproven even then. An `Assumed` spec does not block `done`, it stays flagged as owing ratification.
 
 ## Project context
@@ -92,6 +92,12 @@ A feature needs a project to build into. A workspace it needs has no manifest an
 
 **Database writes** need approval on every track and operation: a migration, a seed, an app start that migrates or seeds, a request through the running app. Before the first one read `logical-guide.md` Phase 2. No answer → no write.
 
+**Live effects** need the same care on every track and operation: email, SMS, a payment, a published event, messages taken from a shared queue, stored files uploaded or deleted, a job on a shared environment, any call that starts a real process elsewhere.
+- Before running a command, app, job, request or test, check what it triggers and where. Include build and generator scripts, lifecycle hooks and imported MSBuild targets. Known local work without live effects needs no question. Database writes still need approval.
+- Prefer the sandbox, emulator or test substitute the project or the engineer approved.
+- Shared or live target, or you can't tell → ask, naming operation and target. A key, an SDK or an open connection is not permission. Hold only that operation, go on with the rest. A yes covers that operation on that target for this session: don't ask twice, don't stretch it.
+- Report how far each integration got: built · checked against a substitute · against the provider's sandbox · against the approved live target · not verified.
+
 ### Step 0: The spec gate (always first)
 
 Is a decision owed and unrecorded? Do NOT judge this by introspection ("do I feel like I'm inventing something?"), the build model rationalizes a real decision as "just wiring" and waves it through. Use a positive **input coverage** test:
@@ -101,10 +107,10 @@ Is a decision owed and unrecorded? Do NOT judge this by introspection ("do I fee
 A decision is also owed when you'd have to invent:
 
 - **A provider, library, integration, data model, or cross cutting pattern** (e.g. auth provider, DB/ORM, caching strategy).
-- **A whole UI page or screen**: its design system (`design.md` there? if not, which direction?), sections/composition, component inventory, asset strategy (no screenshot, no repo images → e.g. an online source). Owed unless a `design.md` AND a page level spec pin these down.
+- **What a new UI page or screen shows and does** (sections, content, actions, states). Owed unless the spec, the request, or the frames or image it names pin it down; a picture settles look and layout, never the behavior behind it. **Where the look comes from** is a separate question and never needs `design.md` to exist: a design file, an image, existing screens, a reference site, a described direction, or leave to generate one all count, and `ui-guide.md` asks when none is recorded. A recorded source you can't open is a missing prerequisite, not an open decision.
 - **A feature's behavior** (search, a wizard: "what exactly should it do?" is open). Owed unless a spec defines it.
 
-**"Local implementation detail" means ONLY** a choice among options the spec's named sources already permit: a loop style, a variable name, which helper to call. The moment a choice **determines a value's source, or a behavior an acceptance criterion constrains**, it is load bearing, however small it looks. Deriving "the user's today from the timezone on their last read row" picks the source of a value an AC constrains, so it is owed (an illustration, not a rule about timezones). NOT owed for genuine pure implementation: a small bug fix, a component matching an existing `design.md`, wiring pieces whose sources the spec already names, a copy tweak, anything an existing spec/`design.md`/`AGENTS.md` fully governs. Unsure → treat as owed and ask.
+**"Local implementation detail" means ONLY** a choice among options the spec's named sources already permit: a loop style, a variable name, which helper to call. The moment a choice **determines a value's source, or a behavior an acceptance criterion constrains**, it is load bearing, however small it looks. Deriving "the user's today from the timezone on their last read row" picks the source of a value an AC constrains, so it is owed (an illustration, not a rule about timezones). NOT owed for genuine pure implementation: a small bug fix, a component in the existing design, wiring pieces whose sources the spec already names, a copy tweak, anything an existing spec/`design.md`/`AGENTS.md` fully governs. Unsure → treat as owed and ask.
 
 An `Open decision` the spec already records does not stop the whole feature: it blocks the tasks that need it, and Step 3 finds the rest.
 
@@ -142,6 +148,7 @@ Gate cleared → read `flow/build.md` and follow it. Not before, and not when th
 ## Reference files (read each only when its trigger applies)
 
 - Feature build: `flow/build.md`, then `ui-guide.md` (UI) and/or `logical-guide.md` (Logical)
+- During a feature build: a .NET project's code or project files change → `logical/dotnet.md` · a job, worker, message, import, export, command line tool or audit trail → `logical/interfaces.md`
 - Project or workspace creation: `flow/scaffold.md` · Recorded tooling: `flow/tooling.md`
 - Git integration on, or a git action asked for: `flow/git.md`
 - Recording an assumption, or saving verify steps: `flow/records.md`

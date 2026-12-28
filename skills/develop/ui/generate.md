@@ -2,15 +2,17 @@
 
 ## Path B: No source, establish the system, then build (design first)
 
-This is case 4 from the guide: nothing was provided, so you establish the design system, then build to the bar. Design first, integrate second.
+This is case 4 from the guide: there is no finished design, so you establish the design system, then build to the bar. Design first, integrate second.
 
-**Prefer a proven design skill when one is available** (Anthropic's `frontend-design` on Claude Code, Codex's frontend skill, or a design MCP): it sets the visual direction with the same craft that makes the chat app's output good. With none available, derive the system from B2. Either way the token values land in the project's styling/theme system and the art direction lands in `design.md`.
+**Prefer a proven design skill when one is available** (Anthropic's `frontend-design` on Claude Code, Codex's frontend skill, or a design MCP): it sets the visual direction with the same craft that makes the chat app's output good. Use one your session already has, install nothing. With none available, derive the system from B2. Either way the token values land in the project's styling/theme system and the art direction lands in `design.md`.
 
 There are no bundled brand templates. You do not copy a design system, you derive one and prove it holds up.
 
 ### B1: Find the direction (a reference if one exists, else a mood)
 
-Ask for a reference first; a real one beats anything you invent, and engineers often have one in mind without offering it. Use the agent's picker (`AskUserQuestion` on Claude Code), else plain text with the same options (the picker adds its own free text option; add one yourself in the fallback).
+**Already agreed** (in the spec, the request, or an earlier answer) → use it and go to its line below, or to B2. Ask only what is still open.
+
+Otherwise ask for a reference first; a real one beats anything you invent, and engineers often have one in mind without offering it. Use the agent's picker (`AskUserQuestion` on Claude Code), else plain text with the same options (the picker adds its own free text option; add one yourself in the fallback).
 
 ```
 "Anything to steer the design?"   (header: "Direction")
@@ -21,8 +23,8 @@ Ask for a reference first; a real one beats anything you invent, and engineers o
 ```
 
 - **A screenshot or Figma after all?** Stop and route back through the guide's Step 0 (`ui/image.md` or `ui/mcp.md`). Replicating a real reference beats deriving one.
-- **A site or brand URL** → fetch it (no web capability on the main thread: spawn the read only `researcher` subagent on the cheapest model). Read its CSS custom properties and computed styles, not a screenshot of it. Take the accent, the neutral ladder, the fonts, the radius. Then run the B2 checks on what you took: real sites often fail contrast, and you fix it rather than copy the failure.
-- **A design.md URL** → fetch, validate it has colors and typography, adopt it, then run the B2 checks.
+- **A site or brand URL** → fetch it, or through the web helper (*Portability* in `SKILL.md`). Neither can open it → *The recorded source can't be opened* in `ui-guide.md` Step 0. Read its CSS custom properties and computed styles, not a screenshot of it. Take the accent, the neutral ladder, the fonts, the radius. Then run the B2 checks on what you took: real sites often fail contrast, and you fix it rather than copy the failure.
+- **A design.md URL** → fetch it and validate per `ui-guide.md` Step 0.1, including linked tokens. Once resolved, adopt the direction in local `design.md` pointing to the local theme, put values in that theme and run the B2 checks. Resolve token conflicts with the engineer before writing.
 - **Describe a style** → their words plus the aesthetic guide below, into B2.
 - **Nothing** → ask the mood, then derive.
 
@@ -59,7 +61,7 @@ Then the semantic pair `--color-success` and `--color-error`, and `--color-on-ac
 
 - `--color-body` on `--color-canvas`: **4.5:1 minimum**
 - `--color-ink` on `--color-canvas`: 4.5:1 minimum (it will pass easily; check anyway)
-- `--color-muted` on `--color-canvas`: 4.5:1 if it carries meaning, 3:1 if purely decorative
+- `--color-muted` on `--color-canvas` and `--color-surface`: **4.5:1 minimum** for any text, captions and placeholders included. Only pure decoration may go lower.
 - `--color-on-accent` on `--color-accent`: **4.5:1 minimum**. This is the one that usually fails.
 - `--color-border` against `--color-surface`: **3:1** when the border is the only thing marking a control (an input, a button outline, a focus ring). A purely decorative divider may go lower.
 - Large text (24px, or 19px bold) and icons: 3:1
@@ -85,12 +87,12 @@ Check **light and dark separately**. A ladder that passes in light frequently fa
 name: <style>-design-system
 source: derived              # or url:<url> | skill:frontend-design
 character: "<2 to 3 sentences: the visual personality and mood>"
-tokens: "real values live in the project's styling/theme system; read them there, never duplicated here"
+tokens: "<relative path to the actual theme or token files>"
 contrast: "<the ratios you verified, e.g. body 7.1:1 light / 8.4:1 dark; on accent 5.2:1>"
 ---
 
 ## Build mandate
-You are a senior product designer. Every page ships as a complete, professional product surface: brand, real product specific copy, a considered layout with hierarchy, all states (empty, loading, error), supporting content, and a footer where the page warrants one. Maximalist, never a lone form on an empty page. Full disqualifier list: the UI guide's bar.
+You are a senior product designer. Every page ships as a complete, professional product surface: brand, real product specific copy, a considered layout with hierarchy, every state it can be in (empty, loading, error), supporting content, and a footer where the page warrants one. No invented testimonials, numbers or claims. Maximalist, never a lone form on an empty page. Full disqualifier list: the UI guide's bar.
 
 ## Character & direction
 <what makes this system distinct: the mood, the personality, the one or two moves that define it>

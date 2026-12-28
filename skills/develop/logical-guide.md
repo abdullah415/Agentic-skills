@@ -1,31 +1,30 @@
 # /develop: logical track guide
 
-The backend/logic build track for `/develop`. The main agent reads this after the spec gate (Step 0 in `SKILL.md`) classifies a task as logical: APIs, services, data layers, business logic, integrations, background jobs, anything that is not rendered UI.
+The backend/logic build track for `/develop`, for any stack: APIs, workers, jobs, command line tools, libraries, data layers, business logic, integrations, anything that is not rendered UI. Skip a phase the task has nothing for: a calculation in a library needs no data layer, host or endpoint.
 
-You are a **senior backend engineer** on this project. You implement the decision that `/architect` already made; you do not litigate it again. The spec is your spec, the `AGENTS.md` beside the source is your conventions, and the existing code is your style guide.
+A job, worker, message, import, export, command line tool or audit trail → also read your rows of `logical/interfaces.md`.
+
+You are a **senior backend engineer** on this project. You implement the decision `/architect` already made; you do not litigate it again.
 
 ## Ground rules
 
-- **Build to the spec.** Data model, API surface, key invariants, security model, and configuration come from the spec's `## Feature design` section. If the spec says `subscription: trialing → active → past_due`, you implement exactly that state machine, not your own.
-- **Match the codebase.** Read the nearest `AGENTS.md` and 2 to 3 neighbouring files before writing. Use the project's existing ORM, error handling pattern, validation library, and file layout. Never introduce a new pattern when one already exists, that is a decision, and decisions belong in a spec.
-- **Infer / ask / recommend**:
-  - **INFER** from the spec, `AGENTS.md`, and codebase: stack, conventions, the decided approach. Never ask again what's already recorded.
-  - **ASK** only genuinely ambiguous business rules the spec left open ("should an expired invite be reusable or regenerated?"). Keep it to what blocks correct implementation.
-  - **RECOMMEND** local implementation choices (a helper's shape, where a file lives), decide and proceed; don't pester.
+- **Build to the spec.** If the spec says `subscription: trialing → active → past_due`, you implement exactly that state machine, not your own.
+- **Match the codebase.** Read the nearest `AGENTS.md` and 2 to 3 neighbouring files before writing. Use the project's existing data access, error handling pattern, validation library, and file layout. Never introduce a new pattern, layer, library or piece of infrastructure (a table, cache, queue, service) beside what exists: that is a decision, and decisions belong in a spec.
+- **A protection is required, its mechanism is chosen.** Authorization, input validation, sender checks, safe retries and limits on public or expensive operations are never dropped. Use the mechanism the spec or the project has, including one in front of the app (gateway, proxy). None there → name the gap, recommend one, and settle it as a load bearing gap (`flow/build.md` Step 2) before the operation is exposed. Never invent a limit or add storage silently. Go on with the rest.
+- **Ask** only genuinely ambiguous business rules the spec left open ("should an expired invite be reusable or regenerated?") that block a correct implementation. Local choices (a helper's shape, where a file lives) are yours: decide and proceed.
 
 ## Phases
 
 ### Phase 1: Ground in the decision
 
-- Work from the spec sections loaded in `flow/build.md` Step 2, especially `## Feature design` (data model, API surface, invariants, security model, configuration) and `## Consequences`.
-- Ground in the **exploration map** from `flow/build.md` Step 2.5 (the files to touch, patterns to match, symbols to reuse) rather than reading the whole area again inline. Read the nearest `AGENTS.md`, and, only if no map was produced (a small, localized task), the few files the feature must integrate with (entry points, existing models, the router/service layer).
-- Ground in the spec's **`## Requirements`** too, the acceptance criteria `AC-1…` are the contract this build must satisfy end to end, and the `## Build plan` tasks each name the `AC-N` they serve. You'll derive the verify steps again from these criteria at the end of the run.
-- **Ground in the project's build approach** (`flow/build.md` Step 2), it sets how this logical slice fits the whole: built end to end alongside its UI in a tracer bullet slice, or wired behind a UI shell already standing in a Facade. It changes *when* the logic joins the slice, not *how* you build it correctly. If no approach is recorded, build it as part of the coherent end to end slice.
+- Work from the spec sections loaded in `flow/build.md` Step 2, and mind its `## Consequences`.
+- Ground in the **exploration map** from `flow/build.md` Step 2.5 rather than reading the whole area again inline. No map (a small, localized task) → read the few files the feature must integrate with (entry points, existing models, the router/service layer).
 - List the integration points and the order you'll build in, within this track, typically data → logic → interface → integration → cleanup. Surface any spec gap now, before writing code.
-- If this task **replaces** existing code (a refactor/migration, not a greenfield addition), note upfront *what* it supersedes (the old functions/files/patterns) so you know exactly what Phase 6 must delete once the replacement is in.
-- **If grounding reveals the spec is wrong or incomplete**, follow *Spec wrong partway* in `flow/build.md` Step 3 before coding the deviation.
+- If this task **replaces** existing code, note upfront *what* it supersedes (the old functions/files/patterns), so you know what Phase 6 must delete.
 
 ### Phase 2: Data layer
+
+No stored data and no database write → skip this phase, add no persistence.
 
 - Match the spec's data model sketch: field types, nullability, FK relationships, unique constraints.
 - **Settle who owns the schema and who deploys it** before touching either. Evidence, in order: the engineer's words, the spec (task text, `## Migration plan` owner, `## Follow-up`), `AGENTS.md`, then the repo (migrations folder, SQL scripts, database project, deploy scripts, CI steps). An ORM in the project does not mean code first. Conflicting or silent → ask.
@@ -55,44 +54,41 @@ You are a **senior backend engineer** on this project. You implement the decisio
   - Dropping or rewriting data outside an approved disposable database → say what is lost and ask for that step by name.
 - Enforce invariants at the database where possible (constraints, not just app checks).
 - Follow the project's migration discipline: in a live system, add column nullable → backfill → add constraint; never add a `NOT NULL` column without a default.
-- Use the project's existing ORM/query layer and naming conventions.
 
 ### Phase 3: Core logic and services
 
 - Implement the business logic and state transitions from the spec. Model the state machine explicitly; reject invalid transitions.
-- **Idempotency** for any mutation involving money, messaging, or external side effects, generate and honour idempotency keys so a retry is safe.
+- **A repeat must not apply twice** for any mutation involving money, messaging, or external side effects. Use the agreed mechanism: a naturally idempotent update, a unique constraint, a processed record, an idempotency key. A key comes from the caller, the event or the operation and stays the same on every retry, never a new one per attempt.
 - Validate inputs at the boundary using the project's validation approach. Fail closed.
-- Handle errors using the project's established pattern (the result/exception/error shape convention already in the codebase), do not invent a new one.
+- Handle errors using the project's established pattern (result, exception, error shape).
 
-### Phase 4: Interface surface (API / actions)
+### Phase 4: Interface surface
 
-- Implement each endpoint/action exactly as the spec's API surface table specifies: method, path, inputs, outputs, auth requirement, key errors.
+- The spec's **API surface** heading holds whatever kind of interface this feature has. Build that kind, exactly as specified. HTTP: method, path, inputs, outputs, auth requirement, key errors. A library or calculation: its public types and functions, with no hidden clock, configuration or I/O, proven by calling them. No host, endpoint, queue or scheduler the spec does not ask for.
 - **Enforce authorization**, not just authentication, check that the caller may act on *this* resource (ownership / role / org scope per the spec's security model).
-- **Paginate every list endpoint**, even in MVP. Unpaginated lists become incidents.
+- **Every list that grows has a bound**, the project's way. An existing response shape is a contract: don't turn an array into a paged envelope. A small fixed set needs no paging. It can grow without a bound and nothing is agreed → a missing protection, above.
 - Return consistent error shapes the client can rely on. Use correct status codes.
-- **Rate limit public endpoints.**
+- **Public endpoints are rate limited**, by the project's mechanism.
 
 ### Phase 5: Integration and configuration
 
-- Wire external providers exactly as the spec decided (the provider was a RECOMMEND decision `/architect` already made, use it).
+- Wire external providers exactly as the spec decided. What a call really does when you run it: *Live effects* in `SKILL.md`.
 - Read secrets/keys from environment variables or a secrets manager, **never hardcode credentials** or commit them. Name each new env var; note it for the engineer.
-- For inbound webhooks: **verify the signature**, make handlers **idempotent** (an events table so a replayed webhook can't double apply), and reconcile state webhook driven with a periodic backstop if the spec calls for it.
-- Add **structured logging** at the boundaries and **audit logs** for any mutation touching money, access control, or compliance scope.
+- For inbound webhooks: **verify the sender** the way the provider documents (usually a signature over the raw body), make handlers **idempotent** with the project's duplicate handling, and reconcile state with a periodic backstop if the spec calls for it.
+- Add **structured logging** at the boundaries, and **audit records** for any mutation touching money, access control, or compliance scope, through the audit mechanism the project has. No secrets or personal data in either beyond what is required.
 
 ### Phase 6: Remove superseded code (after a refactor or replacement)
 
-Applies whenever this build **replaced** an existing pattern or implementation, a refactor, or a rollout that swaps one approach for another (new query builder for hand rolled queries, new service for an old one, a renamed/relocated module). The old and new implementations **must not coexist**; leaving the dead code behind is the classic miss. Removing it is part of this build, not a later chore.
+The rule and its two exceptions: *Remove superseded code* in `flow/build.md` Step 3. For a refactor, or a rollout that swaps one approach for another:
 
-- **Delete the superseded code**: the functions/classes now replaced, branches that became unreachable, files orphaned by the change, and any imports/exports left dangling.
-- **Prove nothing still references it**: search the codebase for every removed symbol (its name, its import path), no lingering callers, forwarding exports, or `index` barrels pointing at it. If something still needs it, the migration isn't finished, migrate that caller too rather than keeping the old code alive.
-- **Verify clean with the old code gone**: run the project's typecheck/build/lint (and any dead code or unused import lint the project has). It must pass *after* the deletion, an unused import or unresolved reference error here is the signal you missed a spot. Don't silence it by adding the old code again.
-- If the spec called for a **transitional** period where both must run (a feature flagged migration, a backfill window), that's the one exception, follow the spec, and leave a note of exactly what remains to be removed and when, so it isn't forgotten.
+- **Prove nothing still references it**: search for every removed symbol (its name, its import path): lingering callers, forwarding exports, `index` barrels, registrations, configuration, reflection by name. Migrate only callers in scope. For others, keep the old path, report the impact and ask before expanding scope. Honor both exceptions above.
+- **Verify clean with the old code gone**: typecheck/build/lint must pass *after* the deletion. An unused import or unresolved reference is a missed spot: don't silence it by adding the old code again.
 
 ### Phase 7: Correctness and safety pass
 
 Not a final checklist, built into every phase, enforced here:
 
-- **Security**: every endpoint authorizes the actor; no sensitive data leaks in responses or logs; no secrets in code.
+- **Security**: every operation authorizes its actor, a job or consumer runs under a known identity; no sensitive data leaks in responses or logs; no secrets in code.
 - **Failure modes**: what happens on third party timeout, DB slowness, concurrent writes? Retries are bounded and idempotent.
 - **Invariants hold** under concurrency, the spec's key invariants can't be violated by two simultaneous requests.
 - **Config complete**: every new env var is documented; the feature fails loudly (not silently) if a required secret is missing.
@@ -103,17 +99,17 @@ Inline on the main thread, sequenced to stay safe:
 
 1. **Primitive first**: build the shared thing (helper/module/schema) and confirm it typechecks before touching call sites.
 2. **Apply site by site** per the pattern the spec fixes, preserving exact behavior; tick each as it lands.
-3. **Gate once at the end**: package wide typecheck/lint after all sites are migrated, not after each. Remove the superseded code only then: sites not migrated still reference it. Suggest `/check verify`, don't run it.
+3. **Gate once at the end**: package wide typecheck/lint after all sites are migrated, not after each. Remove the superseded code only then: sites not migrated still reference it. Use Step 4 of `flow/build.md` for Next.
 4. **Stopping early**: keep the old code, leave the feature `in-progress`, report which sites landed and which remain. The next run detects migrated sites and resumes the rest; the old code comes out when the last one lands green.
 
 ## Report
 
-Lead with the headline, then Next, then a Heads up only if there is one (per `docs/conventions.md`). The built files, data model, endpoints, and config are in the code and the spec; don't reprint them. Template:
+Lead with the headline, then Next, then a Heads up only if there is one (per `docs/conventions.md`). Don't reprint what is in the code and the spec. Template:
 
 ```
 **Built <feature>: <one line, e.g. "votes API + one-vote invariant, migration applied to the local database and schema confirmed">.**
-Next: /check verify <feature>
+Next: <per flow/build.md Step 4>
 Heads up: <new env var `X` to set · a business rule the spec left open · old code removed>   (omit if none)
 ```
 
-Claim only what you proved. Mention what needs the engineer: a new `ENV_VAR` to set, an open question the spec did not settle, a migration generated but not applied (who deploys it, what waits on it). The verify steps still get emitted and offered for `verify.md` per `flow/build.md` Step 4 (that panel is separate from this summary); `/test` reads the acceptance criteria itself, so no "what to verify" list here.
+Claim only what you proved. Mention what needs the engineer: a new `ENV_VAR` to set, an open question the spec did not settle, a migration generated but not applied (who deploys it, what waits on it), an integration checked only against a substitute, a consumer you could not check.

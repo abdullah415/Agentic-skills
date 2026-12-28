@@ -15,7 +15,7 @@ List the tracked, untracked and relevant ignored files, manifests, lockfiles, so
 | You find | Create |
 |---|---|
 | Nothing but docs and context files | The workspaces the first agreed slice needs |
-| A frontend, no backend (or the reverse) | Only the missing side, beside it. The existing app's files, package manager and lockfile stay as they are |
+| A frontend, no backend (or the reverse) | Nothing for the other side, unless the decision or the request asks for it: one side can be the whole product. Asked for → only the missing side, beside it. The existing app's files, package manager and lockfile stay as they are |
 | A .NET solution that needs a project | That project from its template, added to the solution (`dotnet sln <solution> add <project>`), with only the references the decision names |
 | Several workspaces, some scaffolded | Only the missing ones, registered in the existing workspace config |
 | A partial or interrupted scaffold | Compare it with what the initializer produces and add what is missing. Don't rerun over it. A file you can't explain is the engineer's |
@@ -44,7 +44,7 @@ Every workspace this scaffold asks for needs its own proof, **whoever created it
 
 Reuse a check only when an evidence note says that check passed there and nothing it covers changed since (code, config, lockfile, shared files). No note, a failure, or an older state → run it now, even if you created nothing.
 
-Build it. Then start it where the `Done when` asks for a boot. Read the startup code first: one that migrates, seeds or calls a live service follows *Database writes* in `SKILL.md`. Stop what you started. Report each claim on its own: files exist · dependencies restored · builds · starts (only when seen) · live integrations, which stay unproven here.
+Build it. Then start it where the `Done when` asks for a boot. Read the startup code first: one that migrates, seeds or calls a live service follows *Database writes* and *Live effects* in `SKILL.md`. Stop what you started. Report each claim on its own: files exist · dependencies restored · builds · starts (only when seen) · live integrations, which stay unproven here.
 
 ## 6. Record and report
 

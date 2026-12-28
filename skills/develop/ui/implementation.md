@@ -2,7 +2,7 @@
 
 ## Font installation
 
-Identify fonts from `design.md` `typography.*.fontFamily`. System fonts (`system-ui`, `-apple-system`): no action. Proprietary fonts: check the project for font files (`*.ttf`, `*.otf`, `*.woff2`) first; none found → substitute and inform the user:
+Take the font families from the type tokens in the project's styling/theme system, or from the design source when they are not there yet. An older `design.md` may carry them in `typography.*.fontFamily`: use that only where the theme has none. The project already loads the font → nothing to do, keep it. System fonts (`system-ui`, `-apple-system`): no action. Proprietary fonts: check the project for font files (`*.ttf`, `*.otf`, `*.woff2`) first; none found → substitute and inform the user:
 
 | Proprietary | Substitute |
 |---|---|
@@ -50,7 +50,7 @@ Placeholder rules: real `width`/`height` (or aspect-ratio box) to avoid layout s
 Applies only when the UI stands up before its data source exists: the Facade mode (build the shell, wire it later), or any slice genuinely built ahead of its backend. Under end to end / tracer bullet the data layer lands in the same slice: bind to the real source, skip this. With no real data source yet, bind the page to a clearly marked local mock module so it renders fully; don't block on the backend and don't invent a real data layer here:
 
 - Mock data in one obvious place, e.g. `lib/<feature>.placeholder.ts` (or `mocks/`), exporting typed objects shaped like the real data the spec specifies, so the swap to the real source is a single import change.
-- Cover the real states (populated list, empty list, loading, error) so those UI states are built now.
+- Cover the states the real source will have (populated list, empty list, loading, error) so those UI states are built now.
 - Mark it unmistakably (a `// PLACEHOLDER: replaced by <feature>'s data-integration sub-task` header) and note it in the report.
 
 When the real source lands (the feature's data integration task, or the Facade wiring pass), swap the mock for the real query/action. Same principle as placeholder assets: real UI now, real data later.
@@ -61,7 +61,9 @@ When the real source lands (the feature's data integration task, or the Facade w
 
 ### Phase 0: Design the full product surface (the gate, screen builds)
 
-Pass 1 from the guide's bar: design before you integrate. A gate, not advice, on every screen (auth, dashboard, feed, pricing, profile, detail, list/search, onboarding, settings, checkout, empty state, 404). No markup until the whole surface is designed; not done until it clears the bar's disqualifiers. You are a senior product designer, not a form wirer.
+**An approved image or frames** already are the composition: build what they show and skip the lists below. **A component build** skips this phase: its contract, look and states come from Phases 1 to 5.
+
+Pass 1 from the guide's bar: design before you integrate. A gate, not advice, on every other screen (auth, dashboard, feed, pricing, profile, detail, list/search, onboarding, settings, checkout, empty state, 404). No markup until the whole surface is designed; not done until it clears the bar's disqualifiers. You are a senior product designer, not a form wirer.
 
 **Commit the composition first, in writing.** List the sections top to bottom and the brand, copy, and content in each, in the design system's language. Ship to the ambition of a standalone product; never the bare functional widget (a lone form, an unstyled table, a raw list with no header), the exact stub the bar disqualifies.
 
@@ -69,7 +71,7 @@ A complete product screen carries, cohesive and branded:
 - **Brand**: logo/wordmark, consistent; none → derive one from the product name, never an empty corner.
 - **Context and copy**: real product specific copy (headline, supporting line, honest microcopy) from the product's purpose (`AGENTS.md`, spec intent, scope), never lorem ipsum.
 - **A considered layout, not a lone box.** Compose the whole page. Calibrate to what a senior designer ships for THIS screen; the list is a sample, not a checklist:
-  - **Auth**: branded card or two pane (brand/value/visual + form), secondary links, light social proof.
+  - **Auth**: branded card or two pane (brand/value/visual + form), secondary links, light social proof when it is real.
   - **Dashboard / feed**: app shell (header, nav, user menu), title/context, real hierarchy, a proper empty state.
   - **List / table / search**: header, filters/search, the collection with hierarchy and pagination, empty and no results states.
   - **Detail / profile**: identity header + key actions, grouped sections, related content.
@@ -79,7 +81,7 @@ A complete product screen carries, cohesive and branded:
 - **Supporting content**: value prop/trust signals where they fit, secondary CTAs, a footer where the page type warrants.
 - **The functional core**: the form/table/flow itself, done well (validation, Phase 4 states, Phase 5 accessibility).
 
-Composition (completeness), not look, the design source decides the visual language. Nothing provided → derive a wordmark, use a tasteful visual (gradient, pattern, illustration, or a placeholder via *Asset resolution*) over blank space, write real copy from purpose. Invent tastefully, but **surface everything invented** (brand, copy, placeholder assets) in the report for correction. If `/architect`'s page design stage already settled the composition, execute that; this phase fills the gap only when it didn't. Real, not busy: every element earns its place.
+Composition (completeness), not look, the design source decides the visual language. Nothing provided → derive a wordmark, use a tasteful visual (gradient, pattern, illustration, or a placeholder via *Asset resolution*) over blank space, write real copy from purpose. **Never invent facts**: testimonials, customer names or logos, ratings, statistics, certifications, prices. The project has none → leave that element out, or ask. Invent the rest tastefully, but **surface everything invented** (brand, copy, placeholder assets) in the report for correction. If `/architect`'s page design stage already settled the composition, execute that; this phase fills the gap only when it didn't. Real, not busy: every element earns its place.
 
 ### Phase 1: Semantic structure
 
@@ -91,7 +93,7 @@ Build from the platform's semantic, accessible primitives: for each piece of con
 
 (On web this is semantic HTML: one `<main>` and one `<h1>`, `<button>` vs `<a href>`, `<ul>`/`<ol>`, `<table>` with headers and scope, `<figure>`, `<time>`, `<details>`/`<dialog>`, `<progress>`/`<meter>`; other platforms have their equivalents.)
 
-**Component build type application:** *Component*: props contract first, exported the codebase's way, no layout wrapper, no navigation imports. *Screen*: include the primary content region, integrate with the platform's navigation system, loading / error / empty states at top level.
+**Component build type application:** *Component*: props contract first, exported the codebase's way, no layout wrapper, no navigation imports. *Screen*: include the primary content region, integrate with the platform's navigation system, and at top level the loading / error / empty states it can be in.
 
 ---
 
@@ -99,7 +101,7 @@ Build from the platform's semantic, accessible primitives: for each piece of con
 
 Every visual value (colour, font, size, spacing, radius, shadow, duration, easing) comes from a token in the project's styling/theme system. No raw literal that duplicates a token.
 
-Before calling the phase complete, search the changed files for hardcoded values (raw colours, raw sizes) that duplicate a token. Any match that isn't a genuine one off constant is a violation: replace it with the matching token reference. Cross check against `design.md ## Do's and Don'ts`. Fix every violation before moving on.
+Before calling the phase complete, search the changed files for hardcoded values (raw colours, raw sizes) that duplicate a token. Any match that isn't a genuine one off constant is a violation: replace it with the matching token reference. Cross check against the existing component conventions and any usage rules in `design.md` (`## Component & usage rules`, in older files `## Do's and Don'ts`). Fix every violation before moving on.
 
 ---
 
@@ -107,9 +109,9 @@ Before calling the phase complete, search the changed files for hardcoded values
 
 Adapt the layout to the container/screen size using the platform's layout system.
 
-- Start from the smallest size and layer up. Use the breakpoints/size classes in `design.md ## Responsive Behavior` if specified.
+- Start from the smallest size and layer up. Use the breakpoints/size classes the project or `design.md` specifies (`## Responsive & accessibility direction`, in older files `## Responsive Behavior`).
 - Path A images at multiple widths: use the layout changes extracted in A0.
-- Minimum touch target for any interactive element: about 44 by 44 (points/px); reach it with padding without changing the visual size.
+- Touch targets: aim for 44 by 44 (points/px) on every interactive element; reach it with padding without changing the visual size. `checklist.md` has the lower limit.
 - Keep body text readable (about 16px equivalent) at every size.
 - Prefer the platform's layout primitives (grid, stack, flex) over manual margins; constrain the content container's width and center it.
 - Constrain long form text line length (about 60 to 75 characters); never let it stretch full width on large screens.
@@ -118,7 +120,7 @@ Adapt the layout to the container/screen size using the platform's layout system
 
 ### Phase 4: States and motion
 
-Every interactive element needs a visible, distinct treatment for each state its platform supports:
+Every interactive element needs a visible, distinct treatment for each state its platform supports. Loading, error and empty apply where the element or screen can really be in them:
 - **Default**: base token styles.
 - **Hover** (where a pointer exists): a token driven shift; keep the affordance.
 - **Focus visible**: a clear focus ring/indicator using an accent token, on keyboard/assistive focus.
@@ -144,7 +146,7 @@ Build accessibility with the platform's own semantic primitives and accessibilit
 - **Name, role, state.** Prefer native accessible primitives; supplement with the accessibility API only to fill gaps: an accessible name for a control with no visible label (an icon only button), a description for hint/error text, the expanded/selected/checked/disabled state of a control, and live announcements for dynamic updates at the right urgency (alert for errors, status for non urgent). Hide decorative elements from assistive tech.
 - **Images and media.** A meaningful image carries a description of its content and purpose; a decorative one is hidden from assistive tech; a complex visual gets a longer description nearby.
 - **Content hidden but announced.** Expose content to assistive tech that is not shown visually using the platform's visually hidden mechanism, never one that also hides it from assistive tech.
-- **Screen metadata and direction.** Set the platform's per screen metadata (language, a unique descriptive title/label), and support right to left layouts using the platform's direction aware layout, not hardcoded left/right.
+- **Screen metadata and direction.** Set the platform's per screen metadata (language, a unique descriptive title/label), and support right to left layouts using the platform's direction aware layout, not hardcoded left/right. A public web page also gets what the spec's SEO line decided (description, canonical, social card, structured data, server rendering).
 
 ---
 
@@ -152,9 +154,9 @@ Build accessibility with the platform's own semantic primitives and accessibilit
 
 The build is not done until you have checked it. This step catches a build that quietly fell back to bare minimum.
 
-- **Audit against the bar's disqualifiers** (guide top) and this page's `design.md` mandate: lone form, dead space, naked or unstyled elements, default only styling, missing states, orphaned controls, a widget where a full surface was owed. Any hit → fix it, do not report around it.
-- **Look at it, if you can.** Render it and actually look, on whatever the platform gives you (a browser or screenshot on web, a simulator/preview on mobile), at a couple of representative sizes. Fix any visual defect you see: a stray unstyled bar, broken spacing, a blank half screen, a collapsed element. This is the only reliable catch for a render defect the code did not reveal.
-- **Report the audit.** State what you checked, and if you rendered it, what you saw and fixed.
+- **Audit against the bar's disqualifiers** (guide top) and the approved direction, including any `design.md` mandate: lone form, dead space, naked or unstyled elements, default only styling, missing states, orphaned controls, a widget where a full surface was owed. Fix defects within the requested scope. Preserve intentional simplicity in approved references.
+- **Look at it, if you can.** Render it and actually look, on whatever the platform gives you (a browser or screenshot on web, a simulator/preview on mobile), at a couple of representative sizes. Fix any visual defect you see: a stray unstyled bar, broken spacing, a blank half screen, a collapsed element. This is the only reliable catch for a render defect the code did not reveal. A reference exists → compare side by side with it. No browser or simulator → finish the build and report it as not rendered.
+- **Report the audit by how you know it**: read in the code · an automated check that ran · rendered and looked at (sizes, themes) · operated by keyboard or screen reader · not checked. Reading code proves none of the later ones. Never write that the build "is WCAG AA": name what was checked and what a person still has to check.
 
 ---
 
@@ -163,11 +165,12 @@ The build is not done until you have checked it. This step catches a build that 
 Lead with the headline, then Next, then a Heads up only if there is one (per `docs/conventions.md`). Everything else is in the files. Template:
 
 ```
-**Built <name> (<file paths>) Â· <full product surface | component>, WCAG AA, self check passed.**
-Next: /check verify <feature>
-Heads up: invented for you to review, swap for the real thing Â· <brand/wordmark · tagline · copy · placeholder assets>.   (omit the whole line if nothing was invented)
+**Built <name> (<file paths>) · <full product surface | component>: <what ran and its result, e.g. "typecheck passes, rendered at 375 and 1280 in light and dark, contrast computed">.**
+Next: <per flow/build.md Step 4>
+Not checked: <e.g. "not rendered, no browser here; screen reader">.   (omit only when nothing is left)
+Heads up: invented for you to review, swap for the real thing · <brand/wordmark · tagline · copy · placeholder assets> · estimated from the image: <values>.   (omit the whole line if nothing was invented or estimated)
 ```
 
-Say it plainly if the self check found and fixed a defect, or if a token/asset issue needs a manual look; otherwise do not list the passing checks (semantic HTML, keyboard, screen reader, tokens are the guide's bar, not a report field). The design source, stack, fonts, and token file are recorded in `design.md` and the code, not here. `/test` reads the acceptance criteria and `verify.md`, so it needs no "what to verify" list in this summary.
+Say it plainly if the self check found and fixed a defect, or if a token/asset issue needs a manual look. Do not list passing checks one by one. The design source, stack, fonts, and token file belong in the code and any existing `design.md`. `/test` reads the acceptance criteria and `verify.md`, so it needs no "what to verify" list in this summary.
 
 ---
