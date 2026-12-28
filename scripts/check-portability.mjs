@@ -31,6 +31,11 @@
 //     each carries the PROJECT-CONTEXT block, its Codex prompt invokes `$<skill>`,
 //     and an install line that names a skill also names its target agent.
 // 12. Install commands in the repo docs point at this fork, not at the original.
+// 13. Bundled references resolve: a path into a skill's own subfolder exists, and
+//     every bundled `.md` is named by another file of its skill, so none is orphaned.
+// 14. No instruction file hardcodes who authored a commit (`Co-Authored-By: <name>`).
+//     Several agents run these skills, so a fixed name credits the wrong one.
+// 15. The secret scan pattern (`P='...'`) is the same in every skill that carries it.
 //
 // Budgets (rule 5) are also reported as utilization on every run, and anything
 // above WARN_AT is called out while it is still passing. See BUDGET POLICY below.
@@ -194,13 +199,43 @@ const HOT_PATH_BUDGETS = [
 
 // Everything one run loads into one context, across its phases. Reported, never
 // enforced: the phase budgets above already cap each part, and a second ceiling
-// over the same files would only fail twice. Each group is a HOT_PATH_BUDGETS
-// name; a file in several groups counts once. Reads done inside a subagent do
-// not belong here, they never reach the main thread.
+// over the same files would only fail twice. Each entry names HOT_PATH_BUDGETS
+// groups, plus `files` those groups do not cover; a file reached twice counts
+// once. Reads done inside a subagent do not belong here, they never reach the
+// main thread.
+//
+// The `/develop` entries are worst cases: git integration on (`flow/git.md`), and
+// for a feature the engineer saving verify steps (`flow/records.md`). A group with
+// several alternative files contributes its largest one, as in its budget.
+const DEVELOP_EXTRAS = ['develop/flow/git.md', 'develop/flow/records.md'];
 const CUMULATIVE_PATHS = [
   {
     name: 'architect full create run (main thread)',
     groups: ['architect main full-design path', 'architect write phase (main thread)'],
+  },
+  {
+    name: 'develop logical build + git + records',
+    files: ['develop/SKILL.md', 'develop/flow/build.md', 'develop/logical-guide.md', ...DEVELOP_EXTRAS],
+  },
+  {
+    name: 'develop UI build + git + records',
+    groups: ['develop UI build path (full main-thread read)'],
+    files: DEVELOP_EXTRAS,
+  },
+  {
+    name: 'develop full-stack build + git + records',
+    groups: ['develop UI build path (full main-thread read)'],
+    files: ['develop/logical-guide.md', ...DEVELOP_EXTRAS],
+  },
+  {
+    // A database write (a start that migrates) also opens logical-guide.md, and a
+    // missing decision opens records.md. Both are exceptions, so neither counts.
+    name: 'develop scaffold + git',
+    files: ['develop/SKILL.md', 'develop/flow/scaffold.md', 'develop/flow/git.md'],
+  },
+  {
+    name: 'develop tooling + git',
+    files: ['develop/SKILL.md', 'develop/flow/tooling.md', 'develop/flow/git.md'],
   },
 ];
 
@@ -384,7 +419,7 @@ for (const entry of readdirSync(SKILLS_DIR)) {
 
 // Rule 11 — a session in one agent must be able to continue the other's work.
 // Add a skill here once it has been reviewed for that.
-const CROSS_AGENT_SKILLS = ['scope', 'audit', 'architect'];
+const CROSS_AGENT_SKILLS = ['scope', 'audit', 'architect', 'develop'];
 for (const skill of CROSS_AGENT_SKILLS) {
   if (!contracts.get('PROJECT-CONTEXT')?.some(c => c.rel === `${skill}/SKILL.md`)) {
     violations.push(`${skill}/SKILL.md: missing the \`PROJECT-CONTEXT\` contract block`);
@@ -410,6 +445,31 @@ for (const rel of ['README.md', 'CLAUDE.md', 'docs/workflow-guide.md']) {
   for (const [, source] of text.matchAll(/npx skills(?:@\w+)? add ([\w.-]+\/[\w.-]+)/g)) {
     if (source !== FORK) violations.push(`${rel}: install command points at \`${source}\`, not \`${FORK}\``);
   }
+}
+
+// Rules 13 to 15 — bundled references, commit attribution, the shared secret scan.
+const scanPatterns = new Map(); // pattern -> first file that carries it
+for (const { rel } of sizes) {
+  const skill = rel.split('/')[0];
+  const text = readText(join(SKILLS_DIR, rel));
+  // Only paths into a real subfolder are ours: `design.md` or `web/AGENTS.md` are project files.
+  for (const ref of new Set(Array.from(text.matchAll(/`((?:[\w-]+\/)+[\w-]+\.md)`/g), m => m[1]))) {
+    if (!existsSync(join(SKILLS_DIR, skill, ref.split('/')[0]))) continue;
+    if (!existsSync(join(SKILLS_DIR, skill, ref))) violations.push(`${rel}: \`${ref}\` does not exist in this skill`);
+  }
+  if (!rel.endsWith('/SKILL.md')) {
+    const name = rel.split('/').pop();
+    const named = sizes.some(o => o.rel !== rel && o.rel.startsWith(`${skill}/`) && readText(join(SKILLS_DIR, o.rel)).includes(name));
+    if (!named) violations.push(`${rel}: no other file of the skill names it, so no run can reach it`);
+  }
+  if (/Co-Authored-By:\s*\w/i.test(text)) {
+    violations.push(`${rel}: hardcodes a commit author — name only the agent that really did the work`);
+  }
+  const pattern = text.match(/^\s*(P='.*')\s*$/m)?.[1];
+  if (pattern) scanPatterns.set(pattern, scanPatterns.get(pattern) ?? rel);
+}
+if (scanPatterns.size > 1) {
+  violations.push(`the secret scan pattern has drifted between ${[...scanPatterns.values()].join(' and ')}`);
 }
 
 const failed = violations.length > 0;
@@ -447,8 +507,8 @@ for (const g of HOT_PATH_BUDGETS) {
 }
 
 console.log('\nCumulative reads across phases (reported only, no budget):');
-for (const { name, groups } of CUMULATIVE_PATHS) {
-  const files = new Set(groups.flatMap(g => HOT_PATH_BUDGETS.find(h => h.name === g).files));
+for (const { name, groups = [], files: extra = [] } of CUMULATIVE_PATHS) {
+  const files = new Set([...groups.flatMap(g => HOT_PATH_BUDGETS.find(h => h.name === g).files), ...extra]);
   const bytes = [...files].reduce((sum, rel) => sum + Buffer.byteLength(readText(join(SKILLS_DIR, rel)), 'utf8'), 0);
   console.log(`  ${name}  ${bytes} bytes in ${files.size} files`);
 }

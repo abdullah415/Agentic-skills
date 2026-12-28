@@ -4,4 +4,4 @@
 interface:
   display_name: "Develop"
   short_description: "Build features from approved specs"
-  default_prompt: "Run the develop skill: read its SKILL.md, check the spec gate, then implement the next approved feature from its build spec."
+  default_prompt: "Use $develop to build the feature, page, API or change I name from its approved spec, scaffold the project, install the recorded tooling, or, when I name nothing, continue the next ready work in the scope."

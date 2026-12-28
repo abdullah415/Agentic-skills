@@ -1,7 +1,7 @@
 ---
 name: develop
 allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
-description: "Run /develop to build a feature, UI or backend, from an approved design, a page, component, API, service, or data slice. If something load bearing is undecided and no spec records it, it stops and routes you to /architect; otherwise it reads the spec plus AGENTS.md, builds, and advances the scope."
+description: "Run /develop to build a feature, UI or backend, from an approved design, scaffold the project from its stack decision, or install the tooling /audit recorded. If something load bearing is undecided and no spec records it, it stops and routes you to /architect; otherwise it reads the spec plus AGENTS.md, builds, and advances the scope."
 ---
 
 ## Output style (plain words, no dashes)
@@ -12,133 +12,128 @@ Write everything this skill produces, files and messages alike, in plain simple 
 
 ## What this skill does
 
-The builder: turns a spec plus project conventions into working code. Tracks: **UI** (components, pages, layouts; `ui-guide.md`), **Logical** (APIs, services, data layers, business logic, integrations; `logical-guide.md`), or both (e.g. "auth" = sign in pages plus session logic → run both). Step 0 gates on the spec so load bearing choices (an auth approach, a payment provider) are decided in `/architect`, not silently invented partway through the build.
+The builder: turns a spec plus project conventions into working code. Tracks: **UI** (components, pages, layouts), **Logical** (APIs, services, data layers, business logic, integrations), or both. Two operations have their own flow: **scaffold** and **tooling**. Step 0 gates on the spec so load bearing choices (an auth approach, a payment provider) are decided in `/architect`, not silently invented partway through the build.
 
-## Asks vs acts
+Gates, then acts: no upfront question rounds like `/architect`. Infer from the spec, `AGENTS.md` and codebase, recommend local implementation choices, and ask only what the design left open.
 
-Gates, then acts: no upfront question rounds like `/architect`. Read the decision, build, ask only what the design left open (the visual direction when no reference was given; a business rule the spec didn't settle). Infer from the spec, `AGENTS.md`, and codebase; recommend local implementation choices.
+## Artifact ownership (the one rule, every guide follows it)
 
-## Artifact ownership
+| File | You may write | Never |
+|---|---|---|
+| App code | What the request covers, with its project config, CSS/tokens, `design.md`, and tests in a runner the project already has | Unrelated code or workspaces |
+| Scope | This feature only: status (table and heading together), milestone and `Build it` boxes, the scaffold, tooling or `Apply it` box you ran, code pointers, evidence notes, a step the engineer says to skip | New files in `docs/scope/`, other features, planning choices, `Verify it`, `Test it` and other skills' boxes |
+| A spec's status line (umbrella: only the `index.md`'s) | Build starts: `Proposed` → `In Progress`. Feature `done`: `In Progress` → `Accepted` | Any move out of `Assumed`, or from a state you did not expect: flag it |
+| A spec's `## Build plan` | Tick your tasks. No scope row → the evidence note ends the task line | Add, reword, reorder or remove tasks |
+| Everything else in a spec | Only `flow/records.md`: a new `Assumed` stub, an assumption the engineer authorized added to one, `verify.md` | Decisions, requirements, criteria, contracts, rationale, `## Follow-up` |
+| `AGENTS.md`, `CLAUDE.md` | A link target, only when approved in a spec promotion (`flow/records.md`) | Anything else: `/audit` and `/sync` own them. Report what they should record |
 
-- Writes app code (plus CSS/tokens for UI).
-- Scope (`docs/scope/`): only the Step 4 touches (feature status → `in-progress`, milestone sub boxes, `Build it` box, code pointers). At the `Prototype` workflow tier, suggest marking the feature `done` after the build and its self check. At `Alpha`/`Beta`/`GA`, leave the feature `in-progress` by default and suggest `/check verify`, followed by `/test` where applicable. At any tier, mark `done` only when the engineer confirms, recording any skipped stages as skipped. Never tick `Verify it` or `Test it`. An `Assumed` spec does not block `done`; it stays flagged as owing ratification until `/architect` resolves it. Never create files in `docs/scope/` (scopes only; analysis/research belongs to `/architect`, in the spec's `rationale.md`).
-- Never writes spec content or deliberates a decision (flags the need, defers to `/architect`); never restructures root `AGENTS.md` (that's `/audit`); new area conventions go via `/sync` afterwards. **One narrow exception:** on `Build now, record it as an assumed spec` (Step 0), `/develop` may *create* a spec, but only in `Status: Assumed`, and only the assumption record fields (owed decision, assumption built on, authorized by, code area, requirements seeds). It never writes rationale and never advances an `Assumed` spec past that state; `/architect` owns clearing it. This is the only spec `/develop` creates.
-- One spec touch on an existing spec: the `**Status**:` line (umbrella decision → the `index.md`'s, never a child's), plus filling the feature's spec pointer line. Build start: `Proposed` → `In Progress`; build lands (feature → `done`): `In Progress` → `Accepted` (a spec is not `Accepted` until its feature ships). Never edit spec content, only that line, surgically: read it again right before writing; unexpected state (already `Accepted`, `Superseded`) → flag, don't clobber. **Never move a spec out of `Assumed`** (that is ratification, `/architect`'s job): an `Assumed` spec stays `Assumed` through the build even while the feature is `in-progress`, so it can never reach `Accepted` until `/architect` ratifies it. The feature itself can still be marked `done` (the engineer's call); the `Assumed` spec stays flagged as owing ratification, it does not block `done`.
-- Artifact base: `docs/` by default, `.workflow/` if `docs/` is a published docs site. Read from whichever exists (paths here assume `docs/`).
-- Shared scope: read it again right before ticking, edit only the specific checkbox, status, or pointer line (never rewrite the file); feature not as expected (already `done`, reworked) → flag, don't overwrite.
+- **Before each write to a shared file** read it again and change only the intended lines. Someone else changed that record → do not overwrite it, show what moved and ask.
+- **Missing work.** Splitting an approved task into steps is yours, inside that task. Work that changes approved behavior, a criterion, a contract or the design goes to `/architect <feature>: <what is missing>`, never quietly into the plan.
+- **Evidence note**, at the end of each box you worked on, ticked or not: date, what ran and where, the result, what is unproven or waited for and from whom, e.g. `(2026-01-15: dotnet build src/Api passes; migration not applied, waits on the DBA)`. Replace the old note, no logs or secrets. The next session, in any agent, resumes from these notes.
+- **`done` is the engineer's call.** Offer it, never gate on it, set it only on their yes. Record skipped stages as skipped. A blocked or unproven criterion stays reported as unproven even then. An `Assumed` spec does not block `done`, it stays flagged as owing ratification.
 
----
+## Project context
+
+<!-- PROJECT-CONTEXT:START (identical in /scope, /audit, /architect and /develop; edit all or none) -->
+**Start at the repository root** (`git rev-parse --show-toplevel`). Without Git use the topmost project folder, asking if unclear. Run `git -C "<root>" ls-files --cached --others --exclude-standard`. Check ignored context files and `.workflow/` directly.
+- Scope, `code in` and the request define the product. Only a named area narrows it. Include shared context. Give code helpers the absolute root, whole product or named area and expected workspaces. Check their map against manifests and scope. Scan gaps yourself before drawing conclusions. Exclude installed `.agents/skills/` and `.claude/skills/` from application discovery.
+- **Records**: use existing scope and specs. Conflicting sets → show both and ask. Default to `docs/{scope,specs}/`, or `.workflow/` for published docs (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, Nextra).
+- **Context**: open applicable files yourself from root through each touched area: `AGENTS.md`, `AGENTS.override.md` (replaces its sibling for Codex), `CLAUDE.md` and `.claude/CLAUDE.md`. Follow symlinks and real imports (`@path` outside code, never Markdown links) relative to their file once. Outside repo → name path and ask first. Without `AGENTS.md`, use Claude context. Only /audit offers migration.
+- Material conflict → show both rules with paths and ask. Respect host precedence. Never merge conflicting rules or copy personal files (`CLAUDE.local.md`, home) into shared ones.
+- **Secrets**: before reading context or imports, scan for credential assignments, token prefixes, URL credentials and private key headers. Return line numbers only. Read around hits. A method name like `GetToken()` alone is safe. Never expose values in output, files or briefs.
+<!-- PROJECT-CONTEXT:END -->
+
+**Secrets while building.** Files that hold values (`.env*`, `appsettings*.json`, `local.settings.json`, `NuGet.config`, `.npmrc`, compose, CI and MCP config) stay out of bulk reads and searches. Take key names only (cut at the `=` or `:`), then the one harmless value you need. Never open a private key. Before the first read of a context file, spec, note or log, get the risky line numbers:
+```sh
+P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([^a-z0-9(]*[:=]|[^a-z0-9(]+(is +)?[^ ]*[0-9])|token(_[a-z0-9_]+)?[^a-z0-9(]*[:=]|(api|access|auth) ?token +(is +)?[^ ]*[0-9]|authorization[^a-z0-9]*[:=]|(bearer|basic) +([^ ]*[0-9_=]|[^ ]{16})|://[^ ]*@|eyJ[a-z0-9_-]{10}|private key'
+grep -niE "$P" "$FILE" | cut -d: -f1    # PowerShell: (Select-String $P $FILE).LineNumber
+```
+Every other line reads normally. Of a hit, read the part before the value, or find the fact in the code. Commands print too: pass no secret as an argument and filter output that echoes a connection string. No value goes into chat, a brief, a commit, a spec or a note.
 
 ## Portability (any OS, any agent)
 
-Any Agent Skills client, macOS/Linux/Windows. Detection snippets are POSIX reference; use your agent's own cross platform file tools. Builds inline on the main thread (Step 3); the only subagents are a read only `scout` that explores code (Step 2.5) and a read only `researcher` for a doc check (Step 2.6, degrading to building from knowledge without web capability), both on the cheapest model. Bundled guides (`ui-guide.md`, `logical-guide.md`, `checklist.md`) and the build flow after the gate (`flow/build.md`) are paths relative to this skill's folder; the main thread reads them. No interactive question picker → ask the prompts as plain text with the same options.
+Any Agent Skills client on macOS, Linux, Windows; use its own file tools. Bundled files are relative to this skill's folder. A missing CLI, SDK or package source is reported, never installed globally.
+
+- **You write all code on the main thread.** Helpers only read: the installed specialist (code: Claude Code `scout`, Codex `explorer`; web: `researcher`) → a general read only subagent, same brief → you, inline and bounded. Cheapest model where you can choose one. No background support → one after another. No web helper but web access → look it up yourself. No web → build from knowledge, say so. Brief: absolute root, product, workspaces, exact task, the *Secrets* rules. Check the returned map against the workspaces you know and fill gaps before relying on it. Never report a helper, check or independent review that did not run.
+- **Extensions**: `## Agent skills` lists what was chosen, not what your session has. Check the skill is on disk where your agent reads, or the server's tools are visible. Missing → use the convention the files state, say so, install nothing.
+- **Questions**: your picker (`AskUserQuestion` on Claude Code), else the same options as plain text with a free text one last, then wait. No answer is not consent: do nothing that depends on it.
+- **Commands**: files always hold `/develop <feature>`, every skill finds boxes by that text. In chat use your agent's form: `/develop` in Claude Code, `$develop` in Codex, else name the skill. Same for every command you suggest.
 
 ## Execution
 
-### Before you build: the project must already exist (except the scaffold task)
+### What was asked, and where
 
-Exception: if this IS the scaffold sub task of the Stack and architecture foundation feature (prompt says `scaffold`, or the step initializes the project from the stack spec), creating the project IS the job. Read the ARCHITECTURE spec's `## Proposed stack`; run the framework's own project initializer for the stack the spec names; install base dependencies (framework, core runtime, only what the first slice needs); lay out directories; confirm a dev server or build runs. **Keep the repo the initializer creates (never discard it when relocating the project); if it made none and git integration is on, `git init`.** Scaffold steps derive from the stack decision (a decision spec has no build plan). Install just in time: NOT every library the spec names (email, monitoring, and so on); each later feature installs its own when built; only cross cutting tooling (lint, format, type strictness) comes early, via `/audit` + the tooling task. Then proceed.
+Resolve root, product and workspaces per *Project context*, then route. First match wins:
 
-Otherwise `/develop` builds into an existing project. No skeleton (no `package.json`/`pyproject.toml`/`go.mod`/`*.csproj`/manifest, no source tree) and not the scaffold task → stop:
+| Request | Do |
+|---|---|
+| Install recorded tooling: `/develop tooling`, with or without a workspace, or the `Install the tooling` box | Checks below, then `flow/tooling.md` instead of Steps 0 to 4 |
+| Create the project or a missing workspace: `/develop stack & architecture`, `scaffold`, or the `Scaffold from the decision` box | Checks below, then `flow/scaffold.md` instead of Steps 0 to 4 |
+| A feature, task, page, service or change (a product feature that happens to be about tools is one) | Checks below, then Step 0 |
+| Nothing named | The first `in-progress` feature, else the first `planned` one, whose next unticked box is a `/develop` command. Name it before you build. Everything left in it is blocked → say so and offer the next one. Two products or no clear pick → ask |
 
-> No project found to build into. Run the scaffold step first (the Stack and architecture feature's scaffold sub task, per your architecture spec), then run `/develop` again.
+A feature needs a project to build into. A workspace it needs has no manifest and no source → stop: "No project found to build into. Run the scaffold step first (`/develop stack & architecture`, per your architecture spec), then run `/develop` again."
 
-A project exists (even a bare scaffold) → proceed.
+**Freshness and collaboration**, before any change (skip silently if solo, offline or without git). `git fetch` quietly. Base = the remote's default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`), else what `AGENTS.md` names, else the only one of `main` / `master`; unclear → ask. Warn and let them choose when:
+- `git rev-list --count HEAD..<remote base>` is above 0: "You're N commits behind `<base>`. A teammate may have already changed or shipped this. Pull first, then run again."
+- `git status --short` shows work in the area you'll touch: "You have uncommitted changes here. Commit or stash first so this build doesn't tangle with them." Work of this same feature left by an earlier session is yours to continue (`flow/build.md` Step 3).
+- The feature is `in-progress` and its code area has recent commits by another author (`git log --format='%an' -- <area>`): coordinate before continuing.
 
-### Before you build: freshness & collaboration (don't build on stale state or over a teammate)
+**Git.** The nearest `AGENTS.md` `## Git` says `integration: on`, or the engineer asks for a git action → read `flow/git.md` first. Absent or `off` → no init, branch, switch, stage, commit or push. Always: never discard, stash, reset or overwrite work you did not make.
 
-Before mutating anything (skip silently if solo, offline, or not using git): `git fetch` quietly; base = `main`, else `master`; behind count (`git rev-list --count HEAD..origin/<base>`); uncommitted work (`git status --short`).
-
-- Behind (count > 0) → stop and warn: "You're N commits behind `origin/$BASE`. A teammate may have already changed or shipped this. Pull first, then run again."
-- Uncommitted work in the area you'll touch → warn: "You have uncommitted changes here. Commit or stash first so this build doesn't tangle with them." Let them proceed if they insist.
-- Feature `in-progress` in the scope AND its code area (pointer line's path) has recent commits by another author (`git log --format='%an' -- <area>`) → warn: "*<feature>* looks like it's partway through the build by someone else. Coordinate before continuing it." Confirm before proceeding.
-
-Warnings, not hard blocks, but surface them.
-
-**Git integration:** if the nearest `AGENTS.md` `## Git` says `integration: on`, read `flow/git.md` and follow it (branch before building, commit as milestones land); absent or `off` → do no active git.
+**Database writes** need approval on every track and operation: a migration, a seed, an app start that migrates or seeds, a request through the running app. Before the first one read `logical-guide.md` Phase 2. No answer → no write.
 
 ### Step 0: The spec gate (always first)
 
-Is a decision owed and unrecorded? Do NOT judge this by introspection ("do I feel like I'm inventing something?"), the build model rationalizes a real decision as "just wiring" and waves it through. Use a positive **input coverage** test, which is mechanical and harder to talk yourself out of:
+Is a decision owed and unrecorded? Do NOT judge this by introspection ("do I feel like I'm inventing something?"), the build model rationalizes a real decision as "just wiring" and waves it through. Use a positive **input coverage** test:
 
-> **Enumerate every value this build must produce, compute, or display (from the acceptance criteria and the spec's design). For each, does the spec name where it comes from (an input, a DB column, a derivation from a named value, a prior decision)? Any required value with no named source is an owed decision.**
+> **Enumerate every value this build must take in, produce, compute, or display (from the acceptance criteria and the spec's design). For each, does the spec name where it comes from (an input, a DB column, a derivation from a named value, a prior decision)? Any required value with no named source is an owed decision.**
 
-If any source is unnamed, stop and route to the gate (`/architect`, or record an `Assumed` spec; `/develop` implements decisions, it doesn't make them). A decision is also owed when you'd have to invent:
+A decision is also owed when you'd have to invent:
 
 - **A provider, library, integration, data model, or cross cutting pattern** (e.g. auth provider, DB/ORM, caching strategy).
 - **A whole UI page or screen**: its design system (`design.md` there? if not, which direction?), sections/composition, component inventory, asset strategy (no screenshot, no repo images → e.g. an online source). Owed unless a `design.md` AND a page level spec pin these down.
-- **A feature's behavior** (search, a wizard: "what exactly should it do?" is open; `/architect` asks those questions). Owed unless a spec defines it.
+- **A feature's behavior** (search, a wizard: "what exactly should it do?" is open). Owed unless a spec defines it.
 
-**What "local implementation detail" actually means (the narrow exception):** ONLY a choice among options the spec's named sources already permit, a loop style, a variable name, which helper to call. The moment a choice **determines a value's source, or a behavior an acceptance criterion constrains**, it is load bearing by definition, however small it looks. Deriving "the user's today from the timezone on their last read row" is not a local detail: it picks the source of a value an AC constrains, so it is owed. NOT owed for genuine pure implementation: a small bug fix, a component matching an existing `design.md`, wiring pieces whose sources the spec already names, a copy tweak, anything an existing spec/`design.md`/`AGENTS.md` fully governs.
+**"Local implementation detail" means ONLY** a choice among options the spec's named sources already permit: a loop style, a variable name, which helper to call. The moment a choice **determines a value's source, or a behavior an acceptance criterion constrains**, it is load bearing, however small it looks. Deriving "the user's today from the timezone on their last read row" picks the source of a value an AC constrains, so it is owed (an illustration, not a rule about timezones). NOT owed for genuine pure implementation: a small bug fix, a component matching an existing `design.md`, wiring pieces whose sources the spec already names, a copy tweak, anything an existing spec/`design.md`/`AGENTS.md` fully governs. Unsure → treat as owed and ask.
 
-Don't hardcode to page names or to any one example (timezone is an illustration of the pattern, not a rule); apply the input coverage test to whatever was asked. False negatives are the failure mode, building a real decision without noticing: when a required value's source is unnamed, or you are unsure, treat as owed and ask (panel below).
+An `Open decision` the spec already records does not stop the whole feature: it blocks the tasks that need it, and Step 3 finds the rest.
 
-Read only the selected scope header, feature and governing build spec. For umbrellas, read the index and only the child covering this subtask (more only if it spans them). Never load the whole docs tree or unrelated rows, workspaces or specs.
+**Check, in order** (never load the whole docs tree or unrelated rows, workspaces or specs):
+1. **Locate the feature** in the product's At a glance table (`scope.md` or `index.md`), then its section, possibly in a linked epic. One feature can span workspaces. Read defaults from this header. Ambiguous or malformed → ask. `needs a decision` without a spec pointer signals an outstanding decision.
+2. **Open the governing spec via the feature's `spec` pointer**, build sections only (`flow/build.md` Step 2). No pointer → a targeted look in the specs dir mirroring the scope file's (`docs/scope/<x>/` → `docs/specs/<x>/`). Then its state (`Not adopted` and `Superseded` win over every other row):
 
-**Check, in order:**
-1. **Locate the feature.** Resolve product, `_root` or legacy workspace from request and paths. One feature can span multiple workspaces. Use its At a glance table in `scope.md` or `index.md` to find the feature section (possibly in a linked epic). Keep table and heading updates paired. Read defaults from this header. Ask on ambiguous or malformed matches. A `needs a decision` row without a spec pointer signals an outstanding decision.
-2. **Open the governing spec via the feature's `spec` pointer**, reading only its build spec sections as defined in the build flow (`flow/build.md`), Step 2 item 1. Found → it's the spec; proceed. No pointer and no linked spec → targeted look in the specs dir mirroring the scope file's (`docs/scope/<x>/` → `docs/specs/<x>/`) for one matching this feature's scope, never a blanket read.
-3. The **nearest** `AGENTS.md` (workspace/area) may already capture the decision, synced from an earlier feature (e.g. "the auth provider is already chosen") → proceed without a new spec.
+| Spec | Do |
+|---|---|
+| Linked `Proposed` or `In Progress` | Agreed. Build, or resume |
+| `Assumed` | Build against the recorded assumption. It stays `Assumed` throughout |
+| `Accepted`, buildable | Already shipped. New work on it → confirm first |
+| Decision only (no `## Build plan`), linked or `Accepted` | Governs. Derive the steps from the decision and the box's `Done when`. Never ask it for requirements or criteria |
+| `Superseded by` | Follow the link, the replacement governs |
+| `Proposed`, not linked | A draft, or accepted without a scope row. Show its open points and ask whether it is agreed. No answer → do not build from it |
+| `Not adopted`, a child its umbrella does not list, another product's spec | Governs nothing |
 
-Decision owed and unrecorded → don't guess, don't silently stop. Ask (single select; `AskUserQuestion` on Claude Code):
+3. The **nearest** `AGENTS.md` may already record the decision ("the auth provider is already chosen") → proceed without a new spec.
+
+Decision owed and unrecorded → don't guess, don't silently stop. Ask:
 
 - **question**: "This looks like it needs an architecture decision first: `<name the specific load-bearing choice, e.g. 'which auth provider + session model'>`. How do you want to handle it?"
 - **header**: "spec first?"
 - **options**:
-  1. `Architect it first`: "Recommended. Capture the decision in a spec before building, so the build has a spec." → **end here** with the handoff below. Do not build.
-  2. `No, not needed`: "I've judged there's no real decision here; build directly." → proceed to the build flow (`flow/build.md`).
-  3. `Build now, record it as an assumed spec`: "Build it, but write the assumption down first so the decision lives in the repo, not just this chat. The `Assumed` spec stays flagged as owing ratification (`/architect`), but that never blocks marking the feature `done`." → write an `Assumed` spec (below), then proceed to the build flow (`flow/build.md`), leaving the feature `in-progress` with an `assumed decision (spec NNNN)` note in the scope (`docs/scope/`).
+  1. `Architect it first`: "Recommended. Capture the decision in a spec before building, so the build has a spec." → end here with the handoff below. Do not build.
+  2. `No, not needed`: "I've judged there's no real decision here; build directly." → build.
+  3. `Build now, record it as an assumed spec`: "Build it, but write the assumption down first so the decision lives in the repo, not just this chat. It stays flagged as owing ratification (`/architect`), but never blocks marking the feature `done`." → read `flow/records.md`, write the `Assumed` spec, then build.
 
-The tool appends "Other" as a free text option automatically.
+Handoff on `Architect it first`: `/architect <feature>: <the specific decision to settle>`, then `/develop <task>` again once the spec exists.
 
-On `Build now, record it as an assumed spec`, write a minimal `Assumed` spec **before** building (this is the one narrow spec write `/develop` owns; see Artifact ownership). Resolve `$SPEC_DIR` the way `/architect` does (mirror the scope file's directory: `docs/scope/` → `docs/specs/`, `docs/scope/<x>/` → `docs/specs/<x>/`), take the next free `NNNN`, and write `$SPEC_DIR/NNNN-<slug>.md`:
+### Steps 1 to 4: the build flow
 
-```markdown
-# NNNN · <feature>
+Gate cleared → read `flow/build.md` and follow it. Not before, and not when the gate ends the run.
 
-**Status**: Assumed
-**Date**: <today>
-**Authorized by**: <engineer>, during /develop
+## Reference files (read each only when its trigger applies)
 
-## Owed decision
-<the specific load bearing choice that was not made>
-
-## Assumption built on
-<the concrete assumption this build will use>
-
-## Code area
-<the paths this build will touch>
-
-## Requirements
-<acceptance criteria seeds carried from the scope Done when, if any>
-
-## Ratify
-This decision was recorded by /develop, not deliberated. Run `/architect <feature>`
-to deliberate and ratify it. Until then it stays flagged as an owed decision; it does not block marking the feature `done`.
-```
-
-Point the feature's scope `spec` line at this file. The assumption is now durable: it survives `/clear`, teammates read it, and a later `/develop` builds against it instead of guessing again. The `Assumed` spec stays flagged as owing ratification; it does not block marking the feature `done` (see `flow/build.md`, Step 4).
-
-On `Architect it first`, end with:
-
-> Run this next, then come back to `/develop`:
-> ```
-> /architect <feature>: <the specific decision to settle>
-> ```
-> Once the spec exists, run `/develop <task>` again and I'll build to it.
-
-No decision owed (pure implementation) → skip the question, proceed.
-
-### Build flow (Steps 1-4)
-
-Once the gate clears (no decision owed, or the engineer chose `No, not needed` / `Build now, record it as an assumed spec`), read `flow/build.md` and follow its Steps 1-4: classify the track, load the decision and conventions, explore, optional doc check, build, then update the scope and report. Do not read `flow/build.md` when the gate ends the run (`Architect it first`, no build).
-
----
-
-## Reference files
-
-- Build flow after the gate (Steps 1-4): `flow/build.md`
-- UI build track: `ui-guide.md`
-- Logical build track: `logical-guide.md`
-- Accessibility checklist (UI track, Phase 5): `checklist.md`
-- Project design system (UI track): `./design.md`
+- Feature build: `flow/build.md`, then `ui-guide.md` (UI) and/or `logical-guide.md` (Logical)
+- Project or workspace creation: `flow/scaffold.md` · Recorded tooling: `flow/tooling.md`
+- Git integration on, or a git action asked for: `flow/git.md`
+- Recording an assumption, or saving verify steps: `flow/records.md`
+- Accessibility checklist (UI track, Phase 5): `checklist.md` · Project design system: `./design.md`
