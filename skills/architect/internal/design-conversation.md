@@ -119,7 +119,12 @@ The full walk: ask for the **entities**, then per entity the **fields** (type, r
 
 An interface crossing a workspace, team or system boundary is a **contract**: settle which side owns it and who consumes it.
 
-Then **close the value sourcing loop**, for every kind of interface: take every value each acceptance criterion needs an action to produce, compute or display, and name its source (an input, a stored field, derived from a named value, a prior decision). No source is an undecided input: settle it now, asking when only the engineer knows. Trace values, do not scan a fixed list. Illustration: "streak is 0 when the last read is before yesterday in the user's local day" needs the user's timezone, so name where that comes from.
+Then **close the value sourcing loop, in both directions**, for each action, job, message or read, going by its criteria, rules and checks:
+- **Out**: every value it must produce, change, send or display, and its source (an input, a stored field, derived from a named value, a prior decision).
+- **In**: everything it needs before it can do that, and who supplies it. The gaps hide here: how the caller gets the credential the API checks, the old price or version a stale write check compares, which local record an outside id belongs to, where consent, role or tenant comes from, where the audit entry or the file goes.
+- **Across**: whoever must send a value really has it, and the contract has a field for it. A capability counts as existing only where code or a spec shows it on the side that needs it: an API that validates tokens does not show that the web app can sign anyone in.
+
+No source → sort it with *Asks vs acts* and settle it now. Trace what this operation uses, do not scan a fixed list or invent needs: static content, component state, browser storage and a design file are complete sources, and a mock's source is its contract. Illustration: "streak is 0 when the last read is before yesterday in the user's local day" needs the user's timezone, so name where that comes from.
 
 **Stage (e): Security & authorization.** Who may do what, rule by rule (ownership, roles, tenants), plus any compliance scope.
 
@@ -129,7 +134,7 @@ Then **close the value sourcing loop**, for every kind of interface: take every 
 
 **Quality bar:** every option maps to a real, feature specific decision (never "how complex is the data model?") with a one line tradeoff; allow several picks where they are not exclusive. Too vague to generate questions from → narrow the topic with one clarifying question, never generic MCQs.
 
-**Completeness gate (before writing, do not skip).** Every load bearing dimension is asked, inferred and stated back, settled by you, or not applicable. Anything that passes the test for asking and is still open → keep asking. The interview is as long as its open decisions: do not pad it, and do not cut it short by deciding for the engineer. They want to stop early → write what is open under `## Follow-up` as undecided, and say the spec is not ready to build.
+**Completeness gate (before writing, do not skip).** Every load bearing dimension is asked, inferred and stated back, settled by you, or not applicable. Anything that passes the test for asking and is still open → keep asking. The interview is as long as its open decisions: do not pad it, and do not cut it short by deciding for the engineer. They want to stop early or defer a point → record it as an open decision (*Ready to build?* in `SKILL.md`) and say which work cannot start.
 
 **What good, feature specific grilling looks like** (depth, not a script):
 - `/architect auth` (no auth yet) → sign in, session and reset criteria · identity and session model · which sign in methods? · which approach (the platform's built in auth, a hosted provider, a library you host, rolling your own), aligned to the stack · roles and ownership · lockout, refresh failure; on mobile, token storage, biometrics, deep links.

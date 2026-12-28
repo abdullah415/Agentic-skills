@@ -8,7 +8,7 @@ In a directory spec, sections marked *record* go to `rationale.md` and the rest 
 # NNNN. Title (concise, noun-phrase form, e.g. "Adopt a relational database for primary storage")
 
 **Date**: YYYY-MM-DD
-**Status**: <per the status table in SKILL.md; an umbrella child has no Status line>
+**Status**: <a new spec: per the status table in SKILL.md; an update keeps the line as it is; an umbrella child has none>
 
 ## Summary
 
@@ -80,9 +80,9 @@ In a directory spec, sections marked *record* go to `rationale.md` and the rest 
 <Then the representations both sides must agree on, and compatibility rules.>
 
 **Value sourcing**:
-| Action | Value produced / displayed | Source |
+| Action | Value needed or produced | Source |
 |---|---|---|
-| <action, job or read> | <every value a criterion needs> | <input · stored field · derived from X · decided in spec N> |
+| <action, job or read> | <each input it relies on, then each value it produces or displays> | <input, and who supplies it · stored field · derived from X · decided in spec N · existing capability, with its path> |
 
 **Key invariants**:
 <Rules that must always hold, and where each is enforced.>
@@ -150,6 +150,7 @@ In a directory spec, sections marked *record* go to `rationale.md` and the rest 
 <!-- buildable. /develop ticks these and resumes at the first unticked one -->
 1. [ ] <Build task> (<workspace, when there are several>), satisfies **AC-1**
 2. [ ] <Build task>, needs task 1, satisfies **AC-2**, **AC-3**
+3. [ ] <Build task> (waits on: <open decision, only when there is one>), satisfies **AC-4**
 
 ## Migration plan
 
@@ -176,7 +177,9 @@ In a directory spec, sections marked *record* go to `rationale.md` and the rest 
 ## Follow-up
 
 <!-- Omit if empty -->
-- [ ] <Action item or open question>
+- [ ] Open decision: <what is undecided or unverified>, blocks <tasks>. Settle with `/architect <feature>: <decision>`
+- [ ] Prerequisite: <what must be supplied, by whom>, needed by <task>
+- [ ] <Other action item>
 
 ## References
 

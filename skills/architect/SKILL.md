@@ -30,23 +30,25 @@ A **buildable** spec has `## Requirements` and a `## Build plan`. A **decision o
 - **Supersede**: replacing a past decision → new spec, then the old one's status line.
 - **Ratify**: deliberating an `Assumed` spec, one `/develop` recorded because the engineer chose to build before deciding. Only `/architect` clears `Assumed`, and it never creates one.
 
-**Status** (the `**Status**:` line of the single file or `index.md`; umbrella children carry none). "Linked" means a scope row's `spec` cell points to it:
+**Status** is the `**Status**:` line of the single file or `index.md`. **Creating a spec sets it; editing one keeps it.** This table is the only rule for it. "Linked" means a scope row's `spec` cell points to it, or is about to:
 
-| Spec | When written | After Accept |
+| Operation | Until Accept | After Accept |
 |---|---|---|
-| Linked to a scope row (or about to be) | `Proposed` | Stays `Proposed`: accepting ratifies content. `/develop` moves it to `In Progress`, then `Accepted` once the engineer calls the feature `done` |
-| Decision only, no row | `Proposed` | `Accepted`, the decision is in force |
-| Buildable, no row | `Proposed` | Stays `Proposed`, because `Accepted` means shipped |
-| Only documents what already shipped | `Accepted` | `Accepted` |
-| `Assumed`, being ratified | `Assumed` | Its row's state: `done` → `Accepted`, otherwise `In Progress` |
+| Create, linked | `Proposed` | Stays `Proposed`: accepting ratifies content. `/develop` moves it to `In Progress`, then `Accepted` once the engineer calls the feature `done` |
+| Create, decision only, no row | `Proposed` | `Accepted`, the decision is in force |
+| Create, buildable, no row | `Proposed` | Stays `Proposed`, because `Accepted` means shipped |
+| Create, only documents what already shipped | `Accepted` | `Accepted` |
+| Update | File untouched | **The status it had**, whatever that is, new tasks or not. One exception: the engineer chose to reopen a shipped (`Accepted`) feature for new work → `In Progress` |
+| Supersede | New file `Proposed`, old one untouched | New: as for Create. Old: `Superseded by` the new one |
+| Ratify, the assumption held | Still `Assumed`, file untouched | Its row's state: `done` → `Accepted`, otherwise `In Progress` |
 
-New work on an `existing` feature is not documentation: it is written `Proposed` like any other.
+An umbrella child carries no status line, ever. Adding or updating a child is an update of its umbrella. New work on an `existing` feature is not documentation: its new spec starts `Proposed` like any other.
 
 Writes no application code, scaffolds nothing, installs no project dependency, runs no migration, and never updates `AGENTS.md`/`CLAUDE.md` (/audit and /sync own those).
 
 ## Subagents (main thread writes; subagents only read, fetch, or cross check)
 
-The main thread runs the conversation and writes the spec; it never hands the writing or any fix to a subagent. Every subagent is read only, has its model set explicitly, and gets the secret rule from pre-flight in its brief:
+The main thread runs the conversation and writes the spec; it never hands the writing or any fix to a subagent. Every subagent is read only, has its model set explicitly, and gets a brief that opens with the *Secrets* rules from pre-flight, written out: no helper, named or general, knows them otherwise:
 
 - **Read the codebase** (cheapest model, the code helper): when there is a lot of existing code to read. Returns a compact map, never file dumps.
 - **Fetch from the web** (cheapest model, the web helper): the current landscape check and Agent Skill / MCP discovery, each only after the engineer agreed to it. Returns a compact summary, never raw pages. The links go into the spec's References for a human; no later step fetches them again.
@@ -66,9 +68,14 @@ Sort every open point before asking anything:
 | Business rule or user facing behavior, unknown and changing the result | ASK. Never invent it. |
 | Architectural tradeoff (provider, pattern, boundary, consistency, anything hard to undo) | RECOMMEND one with a one line why, and ask. The engineer picks. |
 | Routine detail with no convention yet | Settle it yourself, stated in the spec, or leave it to `/develop`. |
+| Fact another system controls (a provider's header, field, status, retry rule) | VERIFY it in its documentation, contract or working integration code. None at hand → ask for it, or offer to look it up. Choosing an option does not make it true. |
 | Evidence that contradicts itself | Show both sources with their paths and ask which stands. |
 
 **The test for asking:** would a different answer change what a user sees, a contract, stored data, security, running cost, or something hard to undo? Yes and nothing settles it → ask, however small it looks. No → do not ask. A preference mentioned in passing is not a mandate; say when you are treating it as one or the other.
+
+**Ready to build?** For every input or capability a task needs that the project does not have yet:
+- **Decided, not delivered** (credentials for the chosen provider, an endpoint, a DBA's deployment, the logo) is a *prerequisite*: list it in `## Follow-up` with its owner and the task that needs it. Everything else can start.
+- **Not decided, or an external fact not verified** is an *open decision*. Settle it in the interview. The engineer may defer it, and may still accept the spec, but then say so before they accept, write `Open decision: <what>, blocks <tasks>` in `## Follow-up`, and mark those tasks `(waits on: <what>)`. A marked task is not ready, and an open decision is never written as an assumption, a prerequisite or a fact. Tasks that do not need it stay ready: a Facade on an agreed mock contract does not wait for the live provider. A ready task that uses a stand in for something open (a test identity, a stub signature check) says what the stand in accepts and returns, and what keeps it out of production.
 
 Never a neutral menu, never a silent decision on something that passes the test, and never a complete data model, full stack, or ready made acceptance criteria set bundled into one accept or change panel. Recommendations build on what the project runs (on a BaaS, prefer its auth and storage; reuse beats sprawl). Infer the platform, never assume web.
 
@@ -106,7 +113,7 @@ In files, always write commands as `/develop <feature>`: every skill finds scope
 
 - `git` is the only required CLI, and even it may have no remote (skip the freshness check). Use your agent's own file tools to list, search, read and write.
 - Bundled files are relative to this skill's folder; resolve it to an absolute path. Read each only at the step that names it.
-- No way to get an answer at all → write the draft as `Proposed`, list what is unanswered at the top of `## Follow-up`, change no scope or existing spec, and say it is not accepted.
+- No way to get an answer at all → nothing is accepted, so no scope row, manifest or existing spec changes. Create or supersede: write the new file as a draft, with what is unanswered at the top of `## Follow-up`. Update or ratify: edit nothing and give the pending changes in your reply. Say it is not accepted.
 
 ## Execution
 
@@ -124,12 +131,18 @@ Wait for the answer; use it as the design topic.
 
 **Freshness (teams).** `git fetch` quietly, pick the base branch (`main` if it exists, else `master`), count commits behind with `git rev-list --count HEAD..origin/<base>`. If >0, warn "pull first" (a teammate may have added specs or changed this feature). No remote or offline → skip silently.
 
+**Secrets: before you open, search or delegate anything.** Listing paths is always safe; showing contents is not, and whatever a command prints is already exposed.
+- **Files that hold values** (`.env*`, `appsettings*.json`, `local.settings.json`, `NuGet.config`, `.npmrc`, compose and CI files, their equivalents elsewhere): keep them out of bulk reads and broad searches. Prefer a template. Otherwise print key names only, cut at the `=` or `:` (`grep -noE '"[^"]+" *:' appsettings.json`), then only the value of a named key you know is harmless and need (an authority, an image, a pipeline step), never a line or section around it: one line can hold several values. Never open a private key or certificate.
+- **Context, specs and other docs** (`AGENTS.md` too) can hold them. Scan before the first read, printing only line numbers and the matched word: `grep -nioE 'passw(or)?d|pwd|secret|token|api[_-]?key|authorization|bearer|://[^/:@ ]*:|BEGIN [A-Z ]*PRIVATE KEY' <files>`. A file with hits is never printed whole: read the lines around them, and a hit line only with everything after the matched word cut off.
+- **No secret value, not even shortened, goes anywhere**: tool output, chat, spec, cache, query, brief. Write the key, `ConnectionStrings:Default`. Private package names, feed URLs and internal hostnames also stay out of queries and caches. Cannot tell without printing it → treat it as secret.
+- **Found one?** Name the file and key, say what it keeps you from knowing, leave the file alone and carry on. What your agent loaded by itself before this skill started is outside your control; do not repeat it.
+
 **Scope row.** Resolve the product from the engineer's words, then code pointers, then paths. Scan filenames and headings under the scope base (product, `_root`, legacy workspace folders); ask if matches stay ambiguous. Read only the selected header (`scope.md`, or its epic index) and the matching feature: status, approach and tier tags, intent, `Done when:` seeds. The header's `**Constraints:**` are mandates. No matching row → standalone; do not create a row here.
 
 **Specs.** Resolve `$SPEC_DIR` (create it with your write tool when you first write) and list its `NNNN-*` files and directories.
 - *Next number*: highest + 1, zero padded to 4 digits, `0001` if none; an umbrella directory counts as one. List again right before writing and bump on a collision. Never overwrite a spec. Slug: `kebab-case`, max 5 words, no articles.
-- *Related*: read title lines first, then the first 20 lines of the few that plausibly overlap. `Superseded by` → follow to the replacement. Never treat another product's spec as governing.
-- *Child of an umbrella*: a sub decision of an existing umbrella goes inside it as the next `NNNN-child.md` and into its manifest. Say where it is going.
+- *Related*: read title lines first, then the first 20 lines of the few that plausibly overlap. `Superseded by` → follow to the replacement. A file marked `Not adopted`, or a child its umbrella's manifest does not list, governs nothing. Never treat another product's spec as governing.
+- *Child of an umbrella*: a sub decision of an existing umbrella goes inside it as the next `NNNN-child.md`, and into its manifest on Accept. Say where it is going.
 - *Overlap*: an existing spec covers the same decision and the request does not say which operation it wants → panel: "I found an existing spec that may overlap: `[path]`, [title]. How should I treat this?" with **New decision** · **Update it in place** · **Supersede it**. Recommend Update when the decision stands and details change, Supersede when the decision itself is overturned, New when it is only adjacent. Its status is `Assumed` → no panel, this is a ratify.
 
 **Evidence about the system**, cheapest first, stopping once the topic's decisions are covered:
@@ -140,7 +153,6 @@ Wait for the answer; use it as the design topic.
 - **Missing context files do not mean an empty repo.** Look for source in any language before calling a project new.
 - **Claim only what code shows.** A package or project count is not a pattern: a mediator package is not CQRS, an ORM is not a repository layer, four projects are not Clean Architecture until the references point inward. Several manifests, solutions or services are not several products.
 - **Skip** `node_modules`, `.git`, `.next`, `dist`, `build`, `.vs`, `TestResults`, `bin`/`obj` beside a .NET project, and vendored or generated code.
-- **Secrets.** Read config (`.env*`, `appsettings*.json`, `NuGet.config`, `.npmrc`, CI and compose files) for key names only, preferring a template, and never open a private key. No value, connection string, private package name, feed URL or internal hostname goes into a query or cache, and no secret value into a spec, report or helper brief: write `ConnectionStrings:Default`.
 
 **Build approach for this feature.** Its row's `Approach` override, else the product header, else root `AGENTS.md`; none recorded → note the assumption and prefer end to end Tracer Bullet slices for production work. It orders the `## Build plan` for real, never as a label:
 - **Tracer Bullet**: one thin real thread through every boundary the feature crosses, proven, then thickened.
@@ -169,10 +181,10 @@ Read `internal/after-subagent.md` and follow it for the self check, the optional
 
 ### Update, supersede, ratify
 
-- **Update.** Read the spec in full. Work out the exact changes and hold them: the file is edited only on Accept. Keep every unchanged decision, `AC-N` number, ticked task and evidence note. A new criterion takes the next free number; a dropped one stays as `AC-N (withdrawn): why`. Work the change adds is a new unticked task, never an edit to a ticked one. Running the same update again changes nothing.
+- **Update.** Read the spec in full. Work out the exact changes and hold them: the file is edited only on Accept. Keep every unchanged decision, `AC-N` number, ticked task and evidence note. A new criterion takes the next free number; a dropped one stays as `AC-N (withdrawn): why`. Work the change adds is a new unticked task, never an edit to a ticked one. The status follows the table above. Running the same update again changes nothing.
 - **Supersede.** Read the old spec in full and write the replacement as a new `Proposed` file. The old spec, its status, its `verify.md` and every link to it stay untouched and governing until Accept. In `## Context`, say what it replaces with a link, which decisions carry over, and which recorded evidence no longer applies.
 - **Ratify.** The stub's `## Owed decision`, `## Assumption built on` and `## Code area` say what was decided provisionally and where. Read that code, run the conversation anchored to what was built, then:
-  - *The assumption holds* → on Accept, fill in the real sections in the same file, keep the assumption as one line of history in `## Context`, remove the stub's `## Ratify` section and set the status per the table above. A task the code already covers says so (`already in <path>`): ticked when the row is `done`, because the engineer accepted that work, otherwise left for `/develop` to confirm.
+  - *The assumption holds* → on Accept, fill in the real sections in the same file, keep the assumption as one line of history in `## Context`, remove the stub's `## Ratify` section. A task the code already covers says so (`already in <path>`): ticked when the row is `done`, because the engineer accepted that work, otherwise left for `/develop` to confirm.
   - *The assumption was wrong* → supersede it. The new `## Build plan` holds the corrective work, starting from the code that exists. Say plainly that the current build rests on a wrong assumption.
 
   Not accepted → the stub stays exactly as it was, still `Assumed`.

@@ -37,7 +37,7 @@ Then proceed. The engineer may override it; a mandate stays honored even when yo
 
 - **Scope too large?** Three or more independently implementable decisions → name them in the Premise note, write the most critical one, and recommend separate specs, or an umbrella when they belong together. One business feature across several workspaces is one decision, not several.
 - **Regulated data?** Name the standard in `## Context`, fill the Security model, and put the audit trail in Consequences as not negotiable.
-- **Unresolved prerequisite?** It depends on a decision that is neither recorded nor visible in code (identity, tenant isolation, core model, permissions) → state the assumption in `## Context` and add a Follow-up to design it first.
+- **Unresolved prerequisite?** It depends on a decision that is neither recorded nor visible in code (identity, tenant isolation, core model, permissions) → go back and ask. Deferred → an open decision (*Ready to build?* in `SKILL.md`), never an assumption stated as if it were settled.
 
 **Known failure patterns** (signals to look into, not verdicts; the project's evidence decides):
 
@@ -71,7 +71,7 @@ Follow the one `agent-modes/<mode>.md` you read as the only mode specific instru
 - More than one workspace → tag each task with its workspace, say which tasks wait on a contract and which can go in parallel, and include the task that proves the sides work together.
 - Migrations are sized to the feature: normally one; sliced for a large feature or a thin first thread; deferred under Facade; none when no schema changes. When someone else owns database deployment, the task is to hand over the script, not to run it.
 
-**Value sourcing.** For each action, job, message or read path, list every value it must produce, compute or display to satisfy a criterion, and its source. Trace values, do not work from a fixed list; the gaps hide in what the interface table omits. A "today" names where the timezone comes from, a displayed total its currency and rounding rule, a per tenant list how the tenant is resolved. A value with no source is an undecided input: go back and settle it, never leave it for the build.
+**Value sourcing.** Record the two way trace from Stage (d) of the design conversation: for each action, job, message or read path, what it needs and what it produces, each with its source. Then run it once more over the finished design: every check, comparison, credential, destination and outside id that the invariants, security model and tasks mention must be in it, and in the contract when another side sends it. A "today" names where the timezone comes from, a displayed total its currency and rounding rule, a per tenant list how the tenant is resolved. No source → go back and settle it, or mark it open; never leave it for the build to discover.
 
 **Recommendation.**
 - Make the call. If the engineer's preference (not a mandate) conflicts with it, say so in Rationale: what force makes your pick better, and what they accept by keeping theirs. Their choice is what the Decision records.
