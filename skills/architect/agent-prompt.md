@@ -67,7 +67,7 @@ Follow the one `agent-modes/<mode>.md` you read as the only mode specific instru
 
 **Acceptance criteria and build plan (buildable specs, with or without data):**
 - `## Requirements` holds the engineer's confirmed criteria, already numbered, verbatim. Genuinely missing one → add it and say so in `## Follow-up`.
-- `## Build plan` is an ordered checklist derived from the design and the criteria. Each task names the criteria it satisfies; every criterion has a task and every task a criterion. Order and slice by the build approach, so the first task batch looks different under Tracer Bullet than under Facade.
+- `## Build plan` is an ordered checklist derived from the design and the criteria. Each task names the criteria it satisfies, or the part it covers; every criterion has a task and every task a criterion. Order and slice by the build approach, so the first task batch looks different under Tracer Bullet than under Facade.
 - More than one workspace → tag each task with its workspace, say which tasks wait on a contract and which can go in parallel, and include the task that proves the sides work together.
 - Migrations are sized to the feature: normally one; sliced for a large feature or a thin first thread; deferred under Facade; none when no schema changes. When someone else owns database deployment, the task is to hand over the script, not to run it.
 

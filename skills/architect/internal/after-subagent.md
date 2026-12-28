@@ -11,8 +11,8 @@ Read the draft again (`index.md` and `rationale.md` for a directory). Check only
 | Kind | Must be there and filled |
 |---|---|
 | Every spec | Reads complete to an agent that never saw this chat (*A stranger must be able to build it* in `agent-prompt.md`). `## Summary`, `## Context`, `## Options considered` (or the line saying none were documented), `## Decision`, `## Rationale`, `## Consequences`. A directory `index.md` has the `## Rationale` pointer; an umbrella's `## Structure` links every accepted child. |
-| Buildable | `## Requirements` with numbered criteria, `## Feature design`, `## Build plan`, scenarios mapped to criteria. Every criterion has a task and every task a criterion. Every value an operation needs or produces has a source, and every capability it relies on is shown by code, a spec or a decision. Fields that do not apply follow *Applicability* in `agent-prompt.md`. |
-| Buildable, readiness | Whatever is missing is sorted as a prerequisite or an open decision (*Ready to build?* in `SKILL.md`), and every task that would make the builder choose something is marked. |
+| Buildable | `## Requirements` with numbered criteria, `## Feature design`, `## Build plan`, scenarios mapped to criteria. Every criterion is fully proved by its tasks taken together, and every task has a criterion. Every value an operation needs or produces has a source, and every capability it relies on is shown by code, a spec or a decision. Fields that do not apply follow *Applicability* in `agent-prompt.md`. |
+| Buildable, readiness | Whatever is missing is sorted as a prerequisite or an open decision (*Ready to build?* in `SKILL.md`), and every task that would make the builder choose something is marked, with every task that depends on it. Read each unmarked task as a builder who only has this spec: one meaning, all inputs given, nothing open needed. |
 | Buildable, screens | **UI design** holds the design source with its location, and every choice confirmed in the page design stage. |
 | Buildable, several workspaces | Each contract has one owner, tasks are tagged, and one task and one scenario prove the sides together. |
 | Enhancement with a non trivial move | `## Migration plan`: owner, order, compatibility, and honest limits on rollback. |
@@ -121,8 +121,8 @@ Take the first row that fits. Judge by the next work to do, not by the spec bein
 
 | Where things stand | Suggest |
 |---|---|
-| An open decision blocks the next task, or all of them | Not ready to build. Name the decision and what it blocks: `/architect <feature>: <decision>` |
-| An open decision blocks only later tasks | `/develop <feature>` for the tasks that are ready, named, and `/architect <feature>: <decision>` before the rest |
+| An open decision blocks every task left | Not ready to build. Name the decision and what it blocks: `/architect <feature>: <decision>` |
+| An open decision blocks some tasks | Say in plain words what can start and what still waits, never that the feature is ready: `/develop <feature>: <the ready tasks>`, and `/architect <feature>: <decision>` for the rest. Call it preparation when that is all it is |
 | Stack decision with an open scaffold box | `/develop stack & architecture` |
 | Buildable spec | `/develop <feature>`, plus any prerequisite and who owns it |
 | Reopened, or replaced a wrong decision | Name the built work it affects, then `/develop <feature>` |

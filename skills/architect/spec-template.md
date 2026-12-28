@@ -150,7 +150,9 @@ In a directory spec, sections marked *record* go to `rationale.md` and the rest 
 <!-- buildable. /develop ticks these and resumes at the first unticked one -->
 1. [ ] <Build task> (<workspace, when there are several>), satisfies **AC-1**
 2. [ ] <Build task>, needs task 1, satisfies **AC-2**, **AC-3**
-3. [ ] <Build task> (waits on: <open decision, only when there is one>), satisfies **AC-4**
+<!-- Only beside an open decision: -->
+3. [ ] <What can be done now>, using <given inputs or stand in>. Not included: <what, task 4>. Done when <evidence>. Covers <part> of **AC-4**
+4. [ ] <Build task>, needs task 3 (waits on: <open decision>), satisfies **AC-4**
 
 ## Migration plan
 
