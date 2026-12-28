@@ -24,7 +24,7 @@ Otherwise ask for a reference first; a real one beats anything you invent, and e
 
 - **A screenshot or Figma after all?** Stop and route back through the guide's Step 0 (`ui/image.md` or `ui/mcp.md`). Replicating a real reference beats deriving one.
 - **A site or brand URL** → fetch it, or through the web helper (*Portability* in `SKILL.md`). Neither can open it → *The recorded source can't be opened* in `ui-guide.md` Step 0. Read its CSS custom properties and computed styles, not a screenshot of it. Take the accent, the neutral ladder, the fonts, the radius. Then run the B2 checks on what you took: real sites often fail contrast, and you fix it rather than copy the failure.
-- **A design.md URL** → fetch, validate it has colors and typography, adopt it (values into the styling/theme system, direction into `design.md`), then run the B2 checks.
+- **A design.md URL** → fetch it and validate per `ui-guide.md` Step 0.1, including linked tokens. Once resolved, adopt the direction in local `design.md` pointing to the local theme, put values in that theme and run the B2 checks. Resolve token conflicts with the engineer before writing.
 - **Describe a style** → their words plus the aesthetic guide below, into B2.
 - **Nothing** → ask the mood, then derive.
 
@@ -87,7 +87,7 @@ Check **light and dark separately**. A ladder that passes in light frequently fa
 name: <style>-design-system
 source: derived              # or url:<url> | skill:frontend-design
 character: "<2 to 3 sentences: the visual personality and mood>"
-tokens: "real values live in the project's styling/theme system; read them there, never duplicated here"
+tokens: "<relative path to the actual theme or token files>"
 contrast: "<the ratios you verified, e.g. body 7.1:1 light / 8.4:1 dark; on accent 5.2:1>"
 ---
 

@@ -81,9 +81,9 @@ Stay inside the request: a named task or slice means only that one. It is blocke
 
 *Example.* 1 domain model · 2 authenticated saving (waits on: authentication contract) · 3 editor on the agreed local form contract · 4 connect editor and saving, needs tasks 2 and 3 · 5 verify saving, needs task 4 → build 1 and 3; 2, 4 and 5 stay unticked.
 
-**Nothing is ready** → write no code, tick nothing. Report what is complete, each blocked task with its exact blocker and who acts next, and what becomes ready first after that. Suggest `/architect <feature>: <decision>` only for an open decision; a prerequisite goes to its owner.
+**Nothing is ready** → write no code. Leave status and ticks alone. After checking a blocker, save the evidence note on the affected writable box before returning, even for missing assets. Report progress, blockers, owners and what becomes ready first. Send open decisions to `/architect <feature>: <decision>` and prerequisites to their owner.
 
-**Start.** Say where you pick up: "4 of 10 done, task 5 waits on the auth contract, continuing with task 6." Set the feature to `in-progress` and the spec `Proposed` → `In Progress` (`Assumed` stays). Then gather any remaining inline answers (UI asset and design direction questions, an ambiguous business rule).
+**Start.** Say where you pick up: "4 of 10 done, task 5 waits on the auth contract, continuing with task 6." Resolve any remaining questions about assets, direction or business rules for this task. Once ready work starts, set the feature to `in-progress` and the spec `Proposed` → `In Progress` (`Assumed` stays).
 
 **Build the coherent slice the approach calls for; don't silently skip surface.** Cross check the tasks against `## Requirements` and the spec's API/UI surface: something required has no task → if the spec already settles it, build it within the closest task and report it, else *Missing work* in `SKILL.md`. Every `AC-N` is built, blocked with its reason, or deferred with the engineer's agreement.
 
@@ -112,7 +112,7 @@ Code is written inline on the main thread, even for a very large or multi file b
 
 - **Tick a task when its own deliverable is verified**: files written, code present, its checks pass, its `Done when` holds. What the task names decides the proof: one that covers part of `AC-1` can be ticked while `AC-1` stays open until the task that `satisfies` it runs the real thing. A compile does not prove behavior, a render does not prove saving, a substitute does not prove the live integration, a test run that found zero tests proves nothing, a generated migration does not prove a deployed schema (`logical-guide.md` Phase 2). Database dependent behavior → it ran against an approved database, else leave it open and note what already works. Half done → unticked, feature stays `in-progress`, say what is missing and why.
 - **Where**: atomic tasks in the spec; in the scope a milestone box when its spec tasks are done, `Build it` when all milestones are. Fill the pointer line (`code in <path>`): add each workspace path you touched, keep those listed. Add the evidence notes. No spec → tick its scope boxes directly. **Closing gate: report what you ticked in each file**, or say no scope row matched; never finish silently.
-- **Offer `done`** once everything landed and self checked: mark it `done` now, or take the suggested next step first. No `Verify it`/`Test it` box (a foundation, or a `Prototype` build) → `done` is the natural next move; at `Alpha`/`Beta`/`GA` leave it `in-progress` by default. On their yes, set it and move the spec `In Progress` → `Accepted`. Tasks still blocked or criteria unproven → say so in the offer and keep them listed.
+- **Offer `done`** after a successful self check. For foundations and `Prototype` builds this is the natural next move. Otherwise default to `in-progress`. Only on their yes set `done` and move the spec `In Progress` → `Accepted`. Keep any blocked tasks and unproven criteria visible.
 - **Emit verify steps, then ASK where they go (every run, never save automatically).** Derive concrete steps from the ACs, each tied to its `AC-N` and in the form this interface has (e.g. "visit `/signup` → sign up → expect redirect to `/auth/verify-email` → AC-1", or "deliver message 42 twice → one row → AC-3"). **Also one step per row of the spec's Value sourcing table**, especially the edge that breaks if the source is wrong (vary the input, timezone, locale, currency, or tenant and check the output). They are steps to run, not results: criteria that are still blocked say so. Then ask:
   - **question**: "Save these verify steps to the feature's `verify.md`, or just show them in this summary?"
   - **header**: "Save verify steps?"
@@ -120,11 +120,12 @@ Code is written inline on the main thread, even for a very large or multi file b
     1. `Save to verify.md`: "Recommended for data, auth, or higher risk features: a durable checklist `/check verify` can run and `/test` can later lock." → read `flow/records.md`. No governing spec → don't offer it, just show them.
     2. `Just show in summary`: "Keep them inline in this report only; don't write a file."
 - Relay the track's `## Report`. Add what is blocked or unproven, on what, and who acts next.
-- **Suggest the next step from the scope; make clear it is optional**, e.g. "Suggested next: `/check verify <feature>`, or mark it done and move to the next thing, your call." **This is the one rule for the `Next` line of every report.** It is this feature's **first unticked box** that can start and was not skipped by the engineer. Unticked boxes left but none can start → what they wait on and who acts, then the next feature with ready work. All ticked → the next feature, none left → `/scope`. Never present a stage as required, and never suggest a stage whose box is not on the feature.
-  - **The spec is `Assumed`** → suggest ratification first: `/architect <feature>: ratify the assumed <decision>`, still the engineer's call.
-  - **No scope at all**, or a feature built without a spec, so its row never got closing boxes (not a foundation) → infer the tail from the effective tier (feature tag, else project `**Workflow:**` default, else the risk of the change): stop after the build for a throwaway change, else `/check verify`, then `/test` and a fresh model `/check review` as the risk rises.
-  - `/sync` at merge promotes new area conventions into `AGENTS.md`.
+- **Next** in every report is optional. Use the first matching rule, honoring skips and completed work.
+  1. `Assumed` spec → suggest `/architect <feature>: ratify the assumed <decision>` first.
+  2. Build incomplete → next ready task in scope, else the blocker and owner, then the next feature with ready work.
+  3. After a completed build, **no scope** or **no spec and no closing boxes ever added** → infer the next step from the feature tier, else project `**Workflow:**`, else risk. Foundations and Prototype stop here. Alpha and up start with `/check verify`, Beta and up continue with `/test`, GA then adds a fresh model `/check review` and `/document`. Suggest only the first outstanding step. Never create boxes.
+  4. Otherwise use this feature’s first actionable unticked box. None → name any blockers and owners, then the next ready feature, or `/scope` if none remain.
 
-  Advise a fresh session (`/clear`, else a new chat) before the next feature: the files hold the state.
+  `/sync` at merge promotes new area conventions into `AGENTS.md`. Advise a fresh session (`/clear`, else a new chat) before the next feature: the files hold the state.
 
 `/develop` never runs `/check verify`, `/test`, `/sync` or `/architect` for you.

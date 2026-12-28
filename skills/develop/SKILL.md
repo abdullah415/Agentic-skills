@@ -29,7 +29,7 @@ Gates, then acts: no upfront question rounds like `/architect`. Infer from the s
 
 - **Before each write to a shared file** read it again and change only the intended lines. Someone else changed that record → do not overwrite it, show what moved and ask.
 - **Missing work.** Splitting an approved task into steps is yours, inside that task. Work that changes approved behavior, a criterion, a contract or the design goes to `/architect <feature>: <what is missing>`, never quietly into the plan.
-- **Evidence note**, at the end of each box you worked on, ticked or not: date, workspace, what ran and against what, the result. Box still open → also what already exists, what is unproven, and who does what next, e.g. `(2026-01-15: api, dotnet build src/Api passes; migration AddOrders generated and reviewed, not applied, the DBA deploys it, live schema unchecked)`. Replace the old note, no logs or secrets. The next session, in any agent, resumes from these notes.
+- **Evidence note** at the end of each box investigated, even when blocked before coding. Record date, workspace, check, target and result. Open → include what exists, what remains unproven and who acts next, e.g. `(2026-01-15: api, dotnet build src/Api passed. AddOrders generated and reviewed. DBA deployment pending, live schema unchecked.)` Replace the prior note. No logs or secrets.
 - **`done` is the engineer's call.** Offer it, never gate on it, set it only on their yes. Record skipped stages as skipped. A blocked or unproven criterion stays reported as unproven even then. An `Assumed` spec does not block `done`, it stays flagged as owing ratification.
 
 ## Project context
@@ -93,7 +93,7 @@ A feature needs a project to build into. A workspace it needs has no manifest an
 **Database writes** need approval on every track and operation: a migration, a seed, an app start that migrates or seeds, a request through the running app. Before the first one read `logical-guide.md` Phase 2. No answer → no write.
 
 **Live effects** need the same care on every track and operation: email, SMS, a payment, a published event, messages taken from a shared queue, stored files uploaded or deleted, a job on a shared environment, any call that starts a real process elsewhere.
-- Before an app start, job run, request or test that could cause one, read what it triggers and which target the configuration really reaches. Builds, pure code and isolated tests need no question.
+- Before running a command, app, job, request or test, check what it triggers and where. Include build and generator scripts, lifecycle hooks and imported MSBuild targets. Known local work without live effects needs no question. Database writes still need approval.
 - Prefer the sandbox, emulator or test substitute the project or the engineer approved.
 - Shared or live target, or you can't tell → ask, naming operation and target. A key, an SDK or an open connection is not permission. Hold only that operation, go on with the rest. A yes covers that operation on that target for this session: don't ask twice, don't stretch it.
 - Report how far each integration got: built · checked against a substitute · against the provider's sandbox · against the approved live target · not verified.

@@ -81,7 +81,7 @@ No stored data and no database write → skip this phase, add no persistence.
 
 The rule and its two exceptions: *Remove superseded code* in `flow/build.md` Step 3. For a refactor, or a rollout that swaps one approach for another:
 
-- **Prove nothing still references it**: search for every removed symbol (its name, its import path): lingering callers, forwarding exports, `index` barrels, registrations, configuration, reflection by name. Something in this repository still needs it → migrate that caller too rather than keeping the old code alive.
+- **Prove nothing still references it**: search for every removed symbol (its name, its import path): lingering callers, forwarding exports, `index` barrels, registrations, configuration, reflection by name. Migrate only callers in scope. For others, keep the old path, report the impact and ask before expanding scope. Honor both exceptions above.
 - **Verify clean with the old code gone**: typecheck/build/lint must pass *after* the deletion. An unused import or unresolved reference is a missed spot: don't silence it by adding the old code again.
 
 ### Phase 7: Correctness and safety pass
@@ -99,7 +99,7 @@ Inline on the main thread, sequenced to stay safe:
 
 1. **Primitive first**: build the shared thing (helper/module/schema) and confirm it typechecks before touching call sites.
 2. **Apply site by site** per the pattern the spec fixes, preserving exact behavior; tick each as it lands.
-3. **Gate once at the end**: package wide typecheck/lint after all sites are migrated, not after each. Remove the superseded code only then: sites not migrated still reference it. Suggest `/check verify`, don't run it.
+3. **Gate once at the end**: package wide typecheck/lint after all sites are migrated, not after each. Remove the superseded code only then: sites not migrated still reference it. Use Step 4 of `flow/build.md` for Next.
 4. **Stopping early**: keep the old code, leave the feature `in-progress`, report which sites landed and which remain. The next run detects migrated sites and resumes the rest; the old code comes out when the last one lands green.
 
 ## Report

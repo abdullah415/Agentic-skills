@@ -101,7 +101,7 @@ Build from the platform's semantic, accessible primitives: for each piece of con
 
 Every visual value (colour, font, size, spacing, radius, shadow, duration, easing) comes from a token in the project's styling/theme system. No raw literal that duplicates a token.
 
-Before calling the phase complete, search the changed files for hardcoded values (raw colours, raw sizes) that duplicate a token. Any match that isn't a genuine one off constant is a violation: replace it with the matching token reference. Cross check against the usage rules in `design.md` (`## Component & usage rules`, in older files `## Do's and Don'ts`). Fix every violation before moving on.
+Before calling the phase complete, search the changed files for hardcoded values (raw colours, raw sizes) that duplicate a token. Any match that isn't a genuine one off constant is a violation: replace it with the matching token reference. Cross check against the existing component conventions and any usage rules in `design.md` (`## Component & usage rules`, in older files `## Do's and Don'ts`). Fix every violation before moving on.
 
 ---
 
@@ -154,7 +154,7 @@ Build accessibility with the platform's own semantic primitives and accessibilit
 
 The build is not done until you have checked it. This step catches a build that quietly fell back to bare minimum.
 
-- **Audit against the bar's disqualifiers** (guide top) and this page's `design.md` mandate: lone form, dead space, naked or unstyled elements, default only styling, missing states, orphaned controls, a widget where a full surface was owed. Any hit → fix it, do not report around it.
+- **Audit against the bar's disqualifiers** (guide top) and the approved direction, including any `design.md` mandate: lone form, dead space, naked or unstyled elements, default only styling, missing states, orphaned controls, a widget where a full surface was owed. Fix defects within the requested scope. Preserve intentional simplicity in approved references.
 - **Look at it, if you can.** Render it and actually look, on whatever the platform gives you (a browser or screenshot on web, a simulator/preview on mobile), at a couple of representative sizes. Fix any visual defect you see: a stray unstyled bar, broken spacing, a blank half screen, a collapsed element. This is the only reliable catch for a render defect the code did not reveal. A reference exists → compare side by side with it. No browser or simulator → finish the build and report it as not rendered.
 - **Report the audit by how you know it**: read in the code · an automated check that ran · rendered and looked at (sizes, themes) · operated by keyboard or screen reader · not checked. Reading code proves none of the later ones. Never write that the build "is WCAG AA": name what was checked and what a person still has to check.
 
@@ -171,6 +171,6 @@ Not checked: <e.g. "not rendered, no browser here; screen reader">.   (omit only
 Heads up: invented for you to review, swap for the real thing · <brand/wordmark · tagline · copy · placeholder assets> · estimated from the image: <values>.   (omit the whole line if nothing was invented or estimated)
 ```
 
-Say it plainly if the self check found and fixed a defect, or if a token/asset issue needs a manual look. Do not list passing checks one by one. The design source, stack, fonts, and token file are recorded in `design.md` and the code, not here. `/test` reads the acceptance criteria and `verify.md`, so it needs no "what to verify" list in this summary.
+Say it plainly if the self check found and fixed a defect, or if a token/asset issue needs a manual look. Do not list passing checks one by one. The design source, stack, fonts, and token file belong in the code and any existing `design.md`. `/test` reads the acceptance criteria and `verify.md`, so it needs no "what to verify" list in this summary.
 
 ---

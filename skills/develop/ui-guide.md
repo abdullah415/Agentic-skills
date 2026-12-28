@@ -21,7 +21,7 @@ You are a senior product designer shipping a real product, not a developer wirin
 - an invented fact: testimonials, customers, ratings, statistics or claims the project did not give you
 - a bare functional widget where a product would ship a full surface (brand, real copy, layout, supporting content, footer)
 
-**Prove it before you report.** Before declaring the UI done, audit the build yourself against these disqualifiers and against the page's `design.md` mandate, and fix every hit. When you have a browser or screenshot tool, render the page and look at it, and fix any visual defect you see (the only reliable way to catch a broken render like a stray black bar). No such tool → build on, and report it as not looked at. Say in the report what you audited and how.
+**Prove it before you report.** Audit the result against these disqualifiers and the approved source, including any `design.md` mandate. Fix defects within scope. With a browser or screenshot tool, render the page, inspect it and fix visual defects. Otherwise continue and report it as unrendered. Say what you audited and how.
 
 ## Design source (route by what you were given)
 
@@ -42,7 +42,7 @@ The project's build approach (`flow/build.md` Step 2) decides when real data arr
 
 Follow what the engineer said now, else what the governing spec recorded. Never ask again, and never default to Figma just because an MCP is connected. The spec records several (frames plus an existing theme) → the frames give look and composition, the existing theme keeps its token names and values.
 
-**The recorded source can't be opened** (no MCP connected, a missing file, a dead or private URL, an image that was only in an earlier chat) → a missing prerequisite. Ask for it or for an approved alternative. The tasks that need it stay open, the rest goes on. Never put a generated design in its place, and don't reopen what is settled.
+**The recorded source can't be opened** (no MCP connected, a missing file, a dead or private URL, an image that was only in an earlier chat) → a missing prerequisite. Record the missing source and owner on the affected writable box per *Evidence note* in `SKILL.md`. Ask for access or an approved alternative. The tasks that need it stay open, the rest goes on. Never put a generated design in its place, and don't reopen what is settled.
 
 Match it to the *Design source* list above. Screens or components named to match are the source themselves (`ui/existing.md`). Case 3 otherwise → **Step 0.1**. All else → **Step 0.5**.
 
@@ -50,7 +50,9 @@ No spec governs this UI, or the spec is silent on the design system → fall thr
 
 ## Step 0.1: Check for existing design.md
 
-Look in the workspace you build in first, then up to the root (ignoring `node_modules`, `.git`, `.claude`). Another app's `design.md` does not govern this one. Found: validate; a real one has a `character` and a `## Build mandate` (art direction) and points at the project's styling/theme system for tokens. Empty, or only a stub: treat as not found and warn the user. (An older `design.md` that still carries inline `colors:` / `typography:` value blocks is still valid; treat the styling/theme system as authoritative for values.)
+Look in the affected workspace, then its ancestors up to the root. Ignore dependency and tool directories and other apps.
+
+**Validate local and URL sources alike.** Accept `character`, `## Build mandate` and a pointer to the theme. Legacy inline `colors:` and `typography:` also work. Resolve relative pointers from the file or URL. The project theme wins for existing values. A required source or token file you cannot open → Step 0. A stub found during discovery → warn and continue detection. For an explicitly chosen stub, ask for the full source or an approved alternative.
 
 Found and valid → the source is `ui/existing.md`. Skip Steps 0.2 and 0.3 only, continue with **Step 0.5**.
 Not found → **Step 0.2 (brownfield check)**.
@@ -59,7 +61,7 @@ Not found → **Step 0.2 (brownfield check)**.
 
 ## Step 0.2: Brownfield check (no design.md, but is there existing UI?)
 
-Before generating a fresh design system, check for an existing visual language to match; a new one over an existing app clashes with what's shipped. Search the project (ignoring dependency dirs) for:
+Before generating a fresh design system, check for an existing visual language to match; a new one over an existing app clashes with what's shipped. Search the affected app and its shared UI dependencies for:
 - Styling, token, or theme files: wherever this platform keeps them (a CSS/token/theme file on web, the theme or style module on mobile or desktop).
 - Component directories: the existing component or screen tree.
 
