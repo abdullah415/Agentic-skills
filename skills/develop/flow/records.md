@@ -46,7 +46,7 @@ Only after the engineer picked `Save to verify.md`. The file sits beside the gov
 | An umbrella, or one of its children | The umbrella's folder, one file for all. Tag each step with its child, `→ 0003 AC-N`, because children number their criteria separately. Never promote a child or change the manifest |
 | A single file `NNNN-title.md` | Needs promotion first, below |
 
-**Write it.** Existing file → keep every step and tick, add only steps that are not there in other words, and refresh the coverage lines and date. New steps start unticked, even when you ran something similar: ticks belong to `/check verify`.
+**Write it.** Use only the sections that have steps: backend work gets no `UI / manual` section, unless a person has to do something by hand. Existing file → keep every step and tick, add only steps that are not there in other words, and refresh the coverage lines and date. New steps start unticked, even when you ran something similar: ticks belong to `/check verify`.
 
 ```markdown
 # Verify: <feature> · spec NNNN · updated <date>

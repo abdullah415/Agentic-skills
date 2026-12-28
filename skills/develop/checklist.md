@@ -1,6 +1,6 @@
 # UI Accessibility and Token Checklist
 
-Loaded by /develop (UI track) during Phase 5. Work through each section. Items marked **required** must pass before the skill is complete. Best effort items should be completed where scope allows. The requirements are the same on every platform; build them with the platform's own semantic primitives and accessibility API (on web that is semantic HTML plus ARIA; mobile toolkits expose the same ideas their own way).
+Loaded by /develop (UI track) during Phase 5. Work through the sections that apply to what you built. An item marked **required** that fails gets fixed before you report. An item you could not check (no browser, no screen reader) is reported as not checked, never counted as passed. Best effort items should be completed where scope allows. The requirements are the same on every platform; build them with the platform's own semantic primitives and accessibility API (on web that is semantic HTML plus ARIA; mobile toolkits expose the same ideas their own way).
 
 ---
 
@@ -42,10 +42,11 @@ Loaded by /develop (UI track) during Phase 5. Work through each section. Items m
 
 ## Colour contrast (required)
 
-- [ ] Normal text (< 18pt / < 14pt bold): contrast ratio ≥ 4.5:1 against background
-- [ ] Large text (≥ 18pt / ≥ 14pt bold): contrast ratio ≥ 3:1 against background
+Compute the ratio, don't round it up (4.499:1 fails), and check light and dark separately. Exempt: disabled controls, pure decoration, logos.
+
+- [ ] Normal text, placeholder text included: contrast ratio ≥ 4.5:1 against background
+- [ ] Large text (≥ 18pt / 24px, or ≥ 14pt / 18.5px bold): contrast ratio ≥ 3:1 against background
 - [ ] Control boundaries (input borders, button outlines, focus indicators): ≥ 3:1 against adjacent colours
-- [ ] Placeholder text: technically exempt but aim for ≥ 4.5:1 for usability
 - [ ] Information is never conveyed by colour alone, always paired with text, icon, or shape
 
 ## Modal and dialog (required when applicable)
@@ -66,12 +67,14 @@ Loaded by /develop (UI track) during Phase 5. Work through each section. Items m
 ## Responsive (best effort verification)
 
 - [ ] No unintended overflow at the smallest supported screen width
-- [ ] Touch targets ≥ 44 by 44 at that size
+- [ ] Touch targets: 44 by 44 is the design goal. **Required** on web (WCAG 2.2 AA): at least 24 by 24 CSS px, unless the spacing around it makes up for it, an equivalent control exists, it sits inline in text, the browser sizes it, or its size is essential. On mobile the platform's own minimum applies
 - [ ] Body copy readable (about 16px equivalent) at that size
 - [ ] Images do not overflow their container
 - [ ] Data heavy content has a small screen strategy (scroll, card layout, etc.)
+- [ ] Right to left languages supported → the layout mirrors, checked in that direction
+- [ ] Motion is cut or reduced when the platform asks for it
 
-## Loading and error states (required)
+## Loading and error states (required where the surface can be in them)
 
 - [ ] Loading state is implemented, no blank space while data loads
 - [ ] Error state is implemented, message is visible and actionable

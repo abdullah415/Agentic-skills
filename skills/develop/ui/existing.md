@@ -4,9 +4,11 @@
 
 Case 3: the project already has a design system. Two complementary sources: `design.md` holds the art direction (character, the build mandate, composition and component rules) and the project's styling/theme system holds the token VALUES (the single source of truth). Read both. Never invent a value; take colors, fonts, spacing, radius, shadows, and motion from those tokens, and any unspecified value from the nearest specified token.
 
+**No `design.md`**, because the build mirrors named screens or components → they are the direction. **A component** reuses or extends what is there before it adds a new one, and leaves the page around it alone.
+
 **Build the new page WITHIN the system, at the bar.** A new page in an existing system is still a full professional product surface (the guide's bar, and `ui/implementation.md` Phase 0), never a bare form: as complete and considered as the pages already shipped, and visually consistent with them. Design first (compose the whole surface in the system's language), then integrate.
 
-**Naming note:** `colors.primary` and `colors.accent` are synonyms for the brand accent. Older systems use `primary`; derived systems use `accent`. Treat them identically.
+**Naming note:** use the project's own token names and the role each one really has. Only one of `primary` and `accent` exists → it is the brand accent. Both exist → they are different roles: see where the shipped components use each, and never swap them.
 
 ### DS1: Read the direction and the tokens
 

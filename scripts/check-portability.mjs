@@ -181,6 +181,19 @@ const HOT_PATH_BUDGETS = [
     oneOf: ['develop/ui-guide.md', 'develop/logical-guide.md'],
   },
   {
+    // Backend work in a .NET project, with the reference for interfaces that are
+    // not HTTP counted as well (a worker or an import reads both). Own budget,
+    // because the group above stops at the generic guide: without this one the
+    // conditional references would grow unwatched. Another stack loads neither
+    // `logical/dotnet.md` nor, for a plain API, `logical/interfaces.md`.
+    name: 'develop .NET backend build path',
+    budget: 66 * 1024,
+    required: [
+      'develop/SKILL.md', 'develop/flow/build.md', 'develop/logical-guide.md',
+      'develop/logical/dotnet.md', 'develop/logical/interfaces.md',
+    ],
+  },
+  {
     // The heaviest real read in the suite, and the one the two develop groups
     // above miss: they overlap on ui-guide.md and never sum, so nothing watched
     // what a UI build actually loads into the main thread. This is now the whole
@@ -220,6 +233,17 @@ const CUMULATIVE_PATHS = [
     files: ['develop/SKILL.md', 'develop/flow/build.md', 'develop/logical-guide.md', ...DEVELOP_EXTRAS],
   },
   {
+    name: 'develop .NET backend build + git + records',
+    groups: ['develop .NET backend build path'],
+    files: DEVELOP_EXTRAS,
+  },
+  {
+    // A Blazor or Razor screen without server work: the UI path plus the .NET file.
+    name: 'develop UI build in a .NET project',
+    groups: ['develop UI build path (full main-thread read)'],
+    files: ['develop/logical/dotnet.md'],
+  },
+  {
     name: 'develop UI build + git + records',
     groups: ['develop UI build path (full main-thread read)'],
     files: DEVELOP_EXTRAS,
@@ -228,6 +252,12 @@ const CUMULATIVE_PATHS = [
     name: 'develop full-stack build + git + records',
     groups: ['develop UI build path (full main-thread read)'],
     files: ['develop/logical-guide.md', ...DEVELOP_EXTRAS],
+  },
+  {
+    // The heaviest /develop run there is: every track and every conditional file.
+    name: 'develop full-stack build with .NET + non-HTTP + git + records',
+    groups: ['develop UI build path (full main-thread read)', 'develop .NET backend build path'],
+    files: DEVELOP_EXTRAS,
   },
   {
     // A database write (a start that migrates) also opens logical-guide.md, and a

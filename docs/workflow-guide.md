@@ -133,31 +133,36 @@ You run `develop`. This is where the most branching happens, and it happens in a
 
 **Then, what is ready.** A plan can hold tasks that wait: on a decision nobody made yet, on something a person still has to deliver, or on another task. `develop` skips those, and everything that depends on them, and builds what is ready. It tells you what waits and on whom. The parts that wait stay unticked.
 
-**Next, what kind of work is this.** `develop` sorts the task into user interface work, backend work, or both. Sign in is both, the sign in and sign up screens plus the session logic behind them, so it runs each part.
+**Next, what kind of work is this.** `develop` sorts the task into user interface work, backend work, or both. It goes by what this task changes, not by what the product looks like: a new endpoint in a full stack product is backend work, and a product with no screens at all is complete as it is. Sign in is both, the sign in and sign up screens plus the session logic behind them, so it runs each part.
 
 **The backend part** is built in a fixed order of phases, each with a senior rule baked in.
 
 - It builds the data layer to match the spec, after settling who owns the database. When that is you, it runs the change on a database you approved and confirms the tables really exist. When a DBA or a pipeline deploys, it prepares the files, stops there, and keeps the parts that need the live schema open.
 - It builds the core logic, making repeated requests safe so a double tap cannot create two accounts, and checking every input at the edge.
-- It builds the endpoints exactly as the spec says, and checks not just that a caller is logged in but that they are allowed to touch this particular thing. It also limits how often public endpoints can be hit.
-- It wires any outside service the spec chose, reads secret keys from the environment rather than writing them into the code, and adds logging at the edges.
-- If the build replaced older code, it deletes the old code so the two do not sit side by side.
+- It builds the interface exactly as the spec says, whether that is an endpoint, a scheduled job, a message consumer, an import, a report or a library. It checks not just that a caller is logged in but that they are allowed to touch this particular thing, and that public operations are limited. When a needed protection has no agreed mechanism yet, it asks you instead of picking one.
+- It wires any outside service the spec chose, reads secret keys from the environment rather than writing them into the code, and adds logging at the edges. Before it runs anything that could send a real message, take a payment or touch a shared system, it uses a safe stand in or asks you.
+- When another workspace or service depends on the interface, it compares what both sides really send and expect, and tells you about a breaking change before making it.
+- If the build replaced older code, it deletes the old code so the two do not sit side by side, unless a planned transition needs both for a while.
 - It finishes with a safety pass over the whole thing.
+
+It follows your stack and its conventions. For a .NET project it reads one extra reference: finding the right project in the solution, following a comparable feature, service lifetimes, Entity Framework commands, and which build and tests prove the change. It adds no architecture or library your project did not choose.
 
 If the spec turns out to be wrong partway through, for example the data shape cannot hold, it stops and sends you back to `architect` to fix the spec first, rather than quietly building something different from what was decided.
 
 **The user interface part** starts with one question, where the design comes from. Your answer picks one of four routes.
 
 - **From a connected design tool.** If a design tool like Figma is connected and the spec says to use it, it pulls the real frames and builds to them.
-- **From an image you paste in.** It copies that image faithfully and does not add flourishes beyond it.
-- **From your existing design system.** If your project already has a `design.md` and design values in CSS, it designs the new screens inside that system so they match what already shipped.
+- **From an image**, pasted in, stored in the project or at a link. It copies that image faithfully and does not add flourishes beyond it. Values it could only estimate by eye are reported as estimates.
+- **From your existing design system.** If your project already has a `design.md` and design values in CSS, it designs the new screens inside that system so they match what already shipped. Existing screens work as the source too, `design.md` does not have to exist first.
 - **From nothing, so it creates one.** If you have no design system yet, it builds one first.
+
+If the design you agreed on cannot be opened, it asks you for it. It never swaps in a generated one.
 
 If it has to create the design system, two more questions follow, in order. First it asks for any direction, a website or brand to draw from, a design file to adopt, a style described in words, or nothing at all in which case it suggests one. Then, if you gave nothing, it asks for a mood, for example calm and light, dark and focused, or bold. From that it works out a single accent color, a ladder of greys, the type sizes, the spacing, and the corners and motion, and here is the important part, it checks that the text will be readable against its background to the accessibility standard before it writes any CSS, in both light and dark mode, and fixes anything that fails rather than shipping it broken. It writes the real values into your CSS and the character and rules into `design.md`.
 
 Two smaller questions can come up while building the interface. For a screen versus a small reusable piece, it treats them differently, a screen owns its layout and page states while a piece just takes inputs. And if the screen needs images it does not have, it asks whether you will add the real files, whether it should wire a stand in image service at the right sizes, or whether it should use plain colored placeholders, and it never invents a path to a file that does not exist.
 
-Throughout, one standard governs the interface, that every screen must leave as a complete, professional product, not a bare form floating on an empty page. It composes the whole screen, brand, real wording, layout, and all the states like empty, loading, and error, and before it reports done it looks at its own work, rendering the screen if it can, and fixes visual defects.
+Throughout, one standard governs the interface, that every screen must leave as a complete, professional product, not a bare form floating on an empty page. It composes the whole screen, brand, real wording, layout, and all the states like empty, loading, and error, and before it reports done it looks at its own work, rendering the screen if it can, and fixes visual defects. The report says what was really checked and what was not, for example when there was no browser. It never invents testimonials or numbers, and it sizes the work to the request: a small component stays a component.
 
 The delivery style you chose back in stage 1 decides how these parts come together. Thin thread first means the screen binds to the real backend in the same pass. Look first means the screen stands up on fake data now and gets wired later.
 

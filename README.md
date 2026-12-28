@@ -106,7 +106,7 @@ An older personal copy can be the one that runs, even with this fork installed i
 | Plugin | Kept apart, as `/plugin-name:audit` | Plugins can bring skills too, check the path in `/skills` |
 | **Same name twice** | **Managed beats personal, and personal beats project** | **Not merged.** Both can be listed, so pick by path. |
 
-To see whether a file is this fork's version, look for the marker its three extended skills carry. No match means an older or original copy:
+To see whether a file is this fork's version, look for the marker its four extended skills carry. No match means an older or original copy:
 
 ```bash
 # macOS, Linux, Git Bash
@@ -133,7 +133,7 @@ Each skill's instructions live in its `SKILL.md`, which is what every client rea
 
 ### What works across agents today
 
-`scope`, `audit` and `architect` keep everything the next session needs in project files, so you can start in one agent and continue in the other. The other six skills are unchanged from the original in this respect: they run, and their frontend support is intact, but they have not been reviewed yet for switching agents or for mixed .NET repositories (see the known gap under `test` below).
+`scope`, `audit`, `architect` and `develop` keep everything the next session needs in project files, so you can start in one agent and continue in the other. The other five skills are unchanged from the original in this respect: they run, and their frontend support is intact, but they have not been reviewed yet for switching agents or for mixed .NET repositories (see the known gap under `test` below).
 
 ## Where to start
 
@@ -185,8 +185,8 @@ When: brownfield, run it first. Greenfield, run it after the stack is chosen and
 **architect**: Runs a deep design conversation and writes the decision as a build spec.
 When: a load bearing choice is unmade (a stack, a data model, a provider, a page design), or `/develop` says a decision is owed. Greenfield: it decides the stack first. Monorepo: reads each touched workspace's stack.
 
-**develop**: Builds a feature, UI or backend, from its spec, and advances the scope. It also scaffolds the project from the stack decision and installs the tooling `/audit` recorded (`/develop tooling`). It writes migrations, and runs them only on a database you approved: when a DBA or a pipeline deploys, it hands over the files and keeps the rest open.
-When: after the decision exists. It gates to `/architect` if a design is owed. Monorepo: builds inside each workspace the feature touches, using its commands.
+**develop**: Builds a feature, UI or backend, from its spec, and advances the scope. It looks at what the task changes, so a frontend only product, a backend only one and a full stack one each get just the guidance they need. Backend work can be an API, a worker, a scheduled job, a message consumer, an import, an export, a command line tool or a library, on any stack, with extra guidance for .NET. UI work starts from Figma, an image, your existing design, or a direction it derives with you. It also scaffolds the project from the stack decision and installs the tooling `/audit` recorded (`/develop tooling`). It writes migrations, and runs them only on a database you approved: when a DBA or a pipeline deploys, it hands over the files and keeps the rest open. It asks the same way before anything that would send real mail, charge a card or touch a shared queue.
+When: after the decision exists. It gates to `/architect` if a design is owed. Monorepo: builds inside each workspace the feature touches, using its commands, and checks that both sides of a contract agree.
 
 **check**: Confirms a change before merge, in two modes.
 When: `/check verify` after `/develop` to run the real app and prove the feature works against the spec; `/check review` before a PR for a senior review on a different model than wrote the code. Any project type.
