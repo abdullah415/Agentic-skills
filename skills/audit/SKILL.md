@@ -25,9 +25,11 @@ Run after scaffold. Keep shared rules in short canonical `AGENTS.md` files and c
 
 ## Who approves a write (every phase)
 
+**Phase 3 limit overrides the table throughout the run.** Only root and the exact named area may get context files or proposals, even during root setup. Keep other folders read only. No sibling or intermediate file creation, migration, standards interviews or extension offers. Keep existing approval rules within those limits.
+
 | Write | Rule |
 |---|---|
-| Root `AGENTS.md` missing | Phase 1: create once the standards are answered. Phase 2: create, no questions. |
+| Root `AGENTS.md` missing | Phase 3: see `modes/area.md`. Phase 1: create once the standards are answered. Phase 2: create, no questions. |
 | Nested `AGENTS.md` missing | Phase 1 or 2, or the area the engineer named: create. Phase 4, also right after a migration: propose first. |
 | `CLAUDE.md` pointer missing | Goes with its `AGENTS.md`: created beside a new one, proposed beside one that existed. |
 | Any line in a context file that existed before this run, root pointers included | Propose, write only on `Add them now`. |

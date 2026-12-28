@@ -84,7 +84,7 @@ npx skills@latest update -p    # refresh this project's skills, and only those
 
 Both commands replace the skill's folder, so commit first if you edited it.
 
-**Updating just one client?** Check both paths first, including links or Windows junctions on parent folders. If Claude Code links to the Codex folder, targeting Codex alone can update both. Targeting Claude Code alone can replace its link with a separate copy. Confirm the intended effect before proceeding and check both paths afterward. Use the same checks before replacing an extension.
+**Updating just one client?** Check both paths first, including links or Windows junctions on parent folders. If Claude Code links to the Codex folder, targeting Codex alone can update both. Targeting Claude Code alone can replace its link with a separate copy. On Windows, if `.claude/skills` is a junction to `.agents/skills`, an update targeting only Claude Code can also change the Codex copy. Confirm the intended effect before proceeding and check both paths afterward. Use the same checks before replacing an extension.
 
 ### Check which copy is running
 

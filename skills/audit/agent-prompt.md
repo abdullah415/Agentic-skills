@@ -48,6 +48,8 @@ Applying it (`docs/specs/` means the resolved specs folder):
 
 ## Instructions by phase
 
+A named area stays in AREA even if root is missing. Use the root template per `modes/area.md`, never the nested file loops below.
+
 ### NEW PROJECT (and a new workspace)
 
 Create root with the template: the answers, `## Stack` and `## Build approach` as above. `## Rules` comes from the picked presets, trimmed to what this project can use, plus the chosen standards; free text the engineer typed goes in verbatim. Then one nested file per workspace: its stack, commands, and the answers given for it. Rules go at the level they govern: shared by every workspace → root, otherwise the workspace file.
