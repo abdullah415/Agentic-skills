@@ -57,14 +57,12 @@ Concurrency: shared across sessions and teammates. Read again immediately before
 ## Project context
 
 <!-- PROJECT-CONTEXT:START (identical in /scope, /audit and /architect; edit all or none) -->
-**Work from the project, not the folder this session opened in.**
-- **Repository root**: `git rev-parse --show-toplevel`. No Git → the topmost parent still holding project files; unsure → ask. Paths here start there. List files with `git -C "<root>" ls-files --cached --others --exclude-standard`, and check for ignored context files and `.workflow/` directly.
-- **Product and area**: the scope, its `code in` paths and the engineer's words decide them, never the current folder. Only an area the engineer names narrows the run, and shared context still applies to it.
-- **Records**: `docs/scope/` and `docs/specs/`, or both under `.workflow/` when `docs/` is a published site (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, Nextra). Existing records win, wherever they are. Two sets conflict → show both and ask, never start another.
-- **Installed skills** (`.claude/skills/`, `.agents/skills/`) are tools, not source, dependencies or workspaces.
-- **Context files**, at the root and in each folder down to the touched area: `AGENTS.md`, `AGENTS.override.md` (Codex reads it instead of its sibling `AGENTS.md`, other agents skip it), and a `CLAUDE.md` or `.claude/CLAUDE.md` with its own content. Open them yourself, agents load different ones. An import is `@path` outside code formatting, or a symlink, never a Markdown link: follow it from its file, once, inside the repository; outside → name it and ask. No `AGENTS.md` → that `CLAUDE.md` is the context, and only `/audit` may offer to move it.
-- **They disagree** on something this run needs → show both with paths and ask. Your agent's own instruction order still binds you. Never merge them, or copy personal files (`CLAUDE.local.md`, your home folder) into shared ones.
-- **Secrets**: before opening any of these, imports too, search it for credential assignments, token prefixes, URLs with a password and private key headers. Let only line numbers out, then read around the hits. No value goes into output, a file or a brief.
+**Start at the repository root** (`git rev-parse --show-toplevel`). Without Git use the topmost project folder, asking if unclear. Run `git -C "<root>" ls-files --cached --others --exclude-standard`. Check ignored context files and `.workflow/` directly.
+- Scope, `code in` and the request define the product. Only a named area narrows it. Include shared context. Give code helpers the absolute root, whole product or named area and expected workspaces. Check their map against manifests and scope. Scan gaps yourself before drawing conclusions. Exclude installed `.agents/skills/` and `.claude/skills/` from application discovery.
+- **Records**: use existing scope and specs. Conflicting sets → show both and ask. Default to `docs/{scope,specs}/`, or `.workflow/` for published docs (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, Nextra).
+- **Context**: open applicable files yourself from root through each touched area: `AGENTS.md`, `AGENTS.override.md` (replaces its sibling for Codex), `CLAUDE.md` and `.claude/CLAUDE.md`. Follow symlinks and real imports (`@path` outside code, never Markdown links) relative to their file once. Outside repo → name path and ask first. Without `AGENTS.md`, use Claude context. Only /audit offers migration.
+- Material conflict → show both rules with paths and ask. Respect host precedence. Never merge conflicting rules or copy personal files (`CLAUDE.local.md`, home) into shared ones.
+- **Secrets**: before reading context or imports, scan for credential assignments, token prefixes, URL credentials and private key headers. Return line numbers only. Read around hits. A method name like `GetToken()` alone is safe. Never expose values in output, files or briefs.
 <!-- PROJECT-CONTEXT:END -->
 
 ## Portability (any OS, any agent)

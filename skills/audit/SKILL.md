@@ -10,27 +10,17 @@ description: "Run /audit on a greenfield project, an existing codebase with miss
 Write everything this skill produces, files and messages alike, in plain simple language. Talk to the reader as `you`, warm and direct like a colleague, and present every step as a recommendation they may run or skip, never an order. Keep technical terms that carry real meaning; explain each in plain words. Never use an em dash or an en dash as punctuation; use short sentences, commas, or parentheses. Clear beats clever.
 <!-- OUTPUT-STYLE:END -->
 
-## What this skill does
+## Context file convention
 
-The context bootstrapper: writes the `AGENTS.md` files every later skill and AI tool reads.
-
-A new project runs it after the scaffold (`/scope` → `/architect` decides the stack → scaffold → `/audit`); earlier is premature.
-
-Never creates specs or makes an architecture decision (/architect), installs or configures project tooling (/develop tooling) or a test runner (/test), maintains files after changes (/sync), or edits scope or spec files (/scope, /architect). An open question that is really architecture (an ORM, a message broker, controllers vs minimal APIs, a hosting provider) goes in the report as `/architect <decision>`, never settled here.
-
-## Context file convention (AGENTS.md is canonical)
-
-Durable context lives in `AGENTS.md` (root and nested), read by every agent. `CLAUDE.md` only imports its sibling (exact body in `agent-prompt.md`); never put content in both. Root stays short and global.
+Run after scaffold. Keep shared rules in short canonical `AGENTS.md` files and create pointers in new sibling `CLAUDE.md` files (see `agent-prompt.md`). Leave maintenance to /sync, project tooling to /develop tooling and runners to /test. Never edit scopes or specs. Report architecture choices (ORM, broker, host, API style) as `/architect <decision>`.
 
 <!-- PROJECT-CONTEXT:START (identical in /scope, /audit and /architect; edit all or none) -->
-**Work from the project, not the folder this session opened in.**
-- **Repository root**: `git rev-parse --show-toplevel`. No Git → the topmost parent still holding project files; unsure → ask. Paths here start there. List files with `git -C "<root>" ls-files --cached --others --exclude-standard`, and check for ignored context files and `.workflow/` directly.
-- **Product and area**: the scope, its `code in` paths and the engineer's words decide them, never the current folder. Only an area the engineer names narrows the run, and shared context still applies to it.
-- **Records**: `docs/scope/` and `docs/specs/`, or both under `.workflow/` when `docs/` is a published site (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, Nextra). Existing records win, wherever they are. Two sets conflict → show both and ask, never start another.
-- **Installed skills** (`.claude/skills/`, `.agents/skills/`) are tools, not source, dependencies or workspaces.
-- **Context files**, at the root and in each folder down to the touched area: `AGENTS.md`, `AGENTS.override.md` (Codex reads it instead of its sibling `AGENTS.md`, other agents skip it), and a `CLAUDE.md` or `.claude/CLAUDE.md` with its own content. Open them yourself, agents load different ones. An import is `@path` outside code formatting, or a symlink, never a Markdown link: follow it from its file, once, inside the repository; outside → name it and ask. No `AGENTS.md` → that `CLAUDE.md` is the context, and only `/audit` may offer to move it.
-- **They disagree** on something this run needs → show both with paths and ask. Your agent's own instruction order still binds you. Never merge them, or copy personal files (`CLAUDE.local.md`, your home folder) into shared ones.
-- **Secrets**: before opening any of these, imports too, search it for credential assignments, token prefixes, URLs with a password and private key headers. Let only line numbers out, then read around the hits. No value goes into output, a file or a brief.
+**Start at the repository root** (`git rev-parse --show-toplevel`). Without Git use the topmost project folder, asking if unclear. Run `git -C "<root>" ls-files --cached --others --exclude-standard`. Check ignored context files and `.workflow/` directly.
+- Scope, `code in` and the request define the product. Only a named area narrows it. Include shared context. Give code helpers the absolute root, whole product or named area and expected workspaces. Check their map against manifests and scope. Scan gaps yourself before drawing conclusions. Exclude installed `.agents/skills/` and `.claude/skills/` from application discovery.
+- **Records**: use existing scope and specs. Conflicting sets → show both and ask. Default to `docs/{scope,specs}/`, or `.workflow/` for published docs (`docusaurus.config.*`, `.vitepress/`, `mkdocs.yml`, Astro Starlight, Nextra).
+- **Context**: open applicable files yourself from root through each touched area: `AGENTS.md`, `AGENTS.override.md` (replaces its sibling for Codex), `CLAUDE.md` and `.claude/CLAUDE.md`. Follow symlinks and real imports (`@path` outside code, never Markdown links) relative to their file once. Outside repo → name path and ask first. Without `AGENTS.md`, use Claude context. Only /audit offers migration.
+- Material conflict → show both rules with paths and ask. Respect host precedence. Never merge conflicting rules or copy personal files (`CLAUDE.local.md`, home) into shared ones.
+- **Secrets**: before reading context or imports, scan for credential assignments, token prefixes, URL credentials and private key headers. Return line numbers only. Read around hits. A method name like `GetToken()` alone is safe. Never expose values in output, files or briefs.
 <!-- PROJECT-CONTEXT:END -->
 
 ## Who approves a write (every phase)
@@ -109,7 +99,7 @@ A manifest, spec, scope row, file count or commit count alone decides nothing: a
 
 **New workspace beside established ones.** In Phase 2, 3 or 4, when a workspace in play is `new` and its standards are not recorded, also read `modes/greenfield.md` and ask its questions for that workspace only. Another workspace's rules are never copied in as its defaults.
 
-Read only the mode files that apply. `modes/tool-skills.md` is read for new workspaces and Phase 2.
+Read only the mode files that apply. `modes/tool-skills.md` is read for new workspaces, Phase 2 and explicit extension updates. For updates check only the requested picks.
 
 ### Phase 0: Classify (only when `unclear`)
 
