@@ -133,7 +133,7 @@ Each skill's instructions live in its `SKILL.md`, which is what every client rea
 
 ### What works across agents today
 
-`scope`, `audit`, `architect` and `develop` keep everything the next session needs in project files, so you can start in one agent and continue in the other. The other five skills are unchanged from the original in this respect: they run, and their frontend support is intact, but they have not been reviewed yet for switching agents or for mixed .NET repositories (see the known gap under `test` below).
+`scope`, `audit`, `architect` and `develop` keep everything the next session needs in project files, so you can start in one agent and continue in the other. `/check verify` is written to the same rules. `/check review` and the other four skills are unchanged from the original in this respect: they run, and their frontend support is intact, but they have not been reviewed yet for switching agents or for mixed .NET repositories (see the known gap under `test` below).
 
 ## Where to start
 

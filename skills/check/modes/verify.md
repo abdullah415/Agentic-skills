@@ -1,184 +1,160 @@
 # /check verify (runtime proof)
 
-The `verify` mode of `/check`: run the real app and prove the change works. Follow it fully.
+The `verify` mode of `/check`: run the real thing and prove the change works. Follow it fully.
 
-## What this skill does
+Your role: the acceptance engineer. Trust observed behavior over green checkmarks: a passing suite proves the code the author thought to test, not that the feature exists. Never report a PASS you did not watch happen. `/test` writes the assertions that run forever, you prove reality once, now.
 
-Your role: the acceptance engineer. Trust observed behavior over green checkmarks; a passing suite proves the code the author thought to test, not that the feature exists. Drive the actual thing and judge what you see against what the slice was meant to deliver. `/check verify` closes the gap between "the tests are green" and "the feature actually works": scope the change into observable behaviors, run the app the project's own way, exercise the flow and observe (screenshots for UI, bodies for APIs, output for CLIs, logs for jobs), then report pass/fail per behavior and per acceptance criterion. It is the runtime counterpart to `/test`, which writes the assertions that then run forever.
+**You act**: scope, find the launch, run, observe, record, report. **You ask** only for an ambiguous target, an unknown start command, missing test data or access, or an approval below. Group the questions, and go on with the safe checks meanwhile.
 
-Spec conformance gate: when a governing spec has IDed acceptance criteria (`## Requirements`, `AC-1…`), also prove conformance: every criterion met, every specced surface (page, route, table) actually built. Green tests and a working happy path never reveal a specced but unbuilt surface, or an unapplied migration. See Step 0b and Step 4b.
+**You never touch** application code, tests, configuration, migrations, context files, spec content or other skills' boxes, not even to make a check pass. Step 5 lists the only project files you edit. Screenshots, logs and probe scripts go to a scratch folder outside the project. A request to only look, or write nothing, holds for the whole run, records included.
 
-## Asks vs acts
+## Portability and helpers
 
-Acts: scopes from git, works out the launch, runs, observes, reports. Asks only when it cannot determine how to start the app, which flow to exercise (e.g. a route needing seeded data or credentials), or whether it may write to a database (both modes). Never modifies application code; report breakage and point to `/debug` or `/develop`.
+Snippets are reference: use the project's own scripts and your agent's file, process and browser tools, on any OS. A subagent may drive a browser or CLI, or run the refactor comparison, to keep the main context clean: a strong model where you can choose, else the inherited one. Its brief carries the target, the safety rules, and the exact approved operations. It returns evidence you can inspect, not just a verdict. No subagent → do the same inline. Never report a helper or run that did not happen.
 
-## Artifact ownership
+## Safety, before every effect
 
-Owns no durable files. Chat output only (plus screenshots/logs saved to the scratch area). Does not write code (`/develop`), tests (`/test`), or context files.
+Check what a launch, build, test, request, worker or cleanup really triggers and where, startup hooks included, and separately for each revision you run. A worktree does not isolate data.
 
----
+**Get approval before anything writes to a database**: a migration, a seed, or an indirect write (a request to the running app, or a startup that migrates or seeds).
+- Config, connection strings, credentials, a connected MCP, a test flag or a running app name a target, they never grant permission. Check which database the command will really reach.
+- Disposable test or personal development database: approved once the engineer or `AGENTS.md` allows this kind of change to it. Go ahead without asking again.
+- Shared development, staging or production: the engineer must approve this specific operation in this session. `AGENTS.md` is not enough.
+- Permission to generate a migration is not permission to run it.
 
-## Portability (any OS, any agent)
+**Other live effects** need the same care: email, SMS, a payment, a published event, messages taken from a shared queue, stored files uploaded or deleted, a workflow started elsewhere. Prefer the sandbox, emulator or substitute already approved. Known local work without such effects needs no question.
 
-Any Agent Skills client on macOS, Linux, or Windows. Run/launch snippets are reference: use the project's actual scripts (`package.json`, `Makefile`, `justfile`, etc.) and your agent's own process/browser tools. Can't drive a browser or capture screenshots? Describe the manual steps for the engineer to run and report back what they see. No subagent support? Run the verification inline.
+**Shared, live or unclear target without approval** → ask once, naming host, resource and operation, never the password, and recommend a disposable one. A yes covers that operation on that target for this session: don't ask twice, don't stretch it. No answer → hold only that check, mark it blocked, go on.
+
+**Protect values.** Before reading a file, log, diff or output that may hold secrets, you and any helper must use the full pattern below unchanged. Adapt only the command to your shell. Return only matching line numbers. If you can't run the full scan safely, leave the contents unread and block only checks that need them.
+```sh
+P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([^a-z0-9(]*[:=]|[^a-z0-9(]+(is +)?[^ ]*[0-9])|token(_[a-z0-9_]+)?[^a-z0-9(]*[:=]|(api|access|auth) ?token +(is +)?[^ ]*[0-9]|authorization[^a-z0-9]*[:=]|(bearer|basic) +([^ ]*[0-9_=]|[^ ]{16})|://[^ ]*@|eyJ[a-z0-9_-]{10}|private key'
+# Bash: grep exits 1 for no matches, 2 for errors
+(set -o pipefail; grep -niE "$P" -- "$FILE" | cut -d: -f1)
+# PowerShell: (Select-String -Pattern $P -LiteralPath $FILE -ErrorAction Stop).LineNumber
+```
+- `.env*`, `appsettings*.json` and other config that holds values: key names only.
+- Use synthetic data. Select the fields you assert, never dump whole rows, headers, tokens or logs. No screenshot of private data. Nothing sensitive goes into chat, a brief, a URL, a note or scratch.
+- No safe way to observe it → that check is blocked.
+
+**Clean up on every exit**: the processes, worktrees, temporary files and approved test data this run made, nothing else. Keep the evidence your report cites. Never stop a service that was already running.
 
 ## Execution
 
-### Database approval for both modes
+### Step 0: Target, build and mode
 
-**Get approval before anything writes to a database**: a migration, a seed, or an indirect write (a request to the running app, or a startup that migrates or seeds, so check that before launching).
-- Config, connection strings, environment variables and secrets name a target, they never grant permission. Check which database the command will really reach.
-- Disposable test or personal development database: approved once the engineer or `AGENTS.md` allows this kind of change to it. Go ahead without asking again.
-- Shared development, staging or production: the engineer must approve this specific operation in this session. `AGENTS.md` is not enough.
-- Unclear target, owner or approval → ask. Name the host, database and operation, never the password, and recommend a disposable one.
-- No approval or no answer → write nothing, check what you can without writing (a read only session where possible), and mark the rest blocked.
+1. **Target**: the feature, spec, revision or range the engineer named, else what git shows. Named features only, never their neighbors.
+2. **Changes** locate the code, they don't define the contract. `git status --short --untracked-files=all` (staged, unstaged, deleted, new) plus `git diff --name-status <base>...HEAD`. Base: what the engineer or `AGENTS.md` names → `git symbolic-ref --short refs/remotes/origin/HEAD` → the only one of local `main` / `master`. On the base branch, detached or already merged → use the named range, or the feature's `code in` paths and commits. A clean tree does not cancel a named feature. Two plausible targets → ask one question. No Git → check the named target, say no comparison was possible.
+3. **Build under test**: note the commit plus "uncommitted changes", or the deployed version. A running app may serve older code: confirm it, else say what is unknown. Never fetch, switch branch or verify another build silently. A different build proves nothing about this one.
+4. **Mode**: *feature* (default) checks new or changed behavior. *Refactor* (behavior must not change) adds Step 3b. A mix uses 3b for what stays and feature checks for what changes on purpose. Steps 1, 2, 4, 5 and 6 serve all of them.
 
-Pass these rules and the exact authorized targets and operations to every delegate. Before each launch or request, check for writes, including in the BEFORE and AFTER revisions separately. A worktree does not isolate data. Approval never transfers to a different target or operation.
+### Step 1: Load the contract
 
-### Step 0: Pick the mode
+**Which spec governs.** Follow the feature's row (the product's At a glance table, possibly a linked epic) to its spec pointer. No pointer → match the feature in the specs folder mirroring that scope. Ambiguous → ask.
+- `In Progress`, `Accepted`, `Assumed`, or `Proposed` with a link from the row → governs. `Assumed` stays `Assumed`: say so in the report.
+- `Superseded by` → follow the link, unless the engineer asked about the old version.
+- `Proposed` without a link → a draft, it replaces nothing. Nothing else governs → ask whether it is agreed.
+- `Not adopted`, a child its umbrella does not list, another product's spec → governs nothing.
+- Umbrella → its `index.md`, then only the children in the target. Children number separately: always write `0003 AC-1`.
 
-- Feature mode (default): the change adds or alters behavior. Confirm it does the new thing (Steps 1 to 5).
-- Refactor / regression mode: the change is behavior preserving (a refactor, a dedup, a rename; the task or spec says "behavior must not change"). "Works" means identical before and after: capture observable outputs before the change, capture them after, and diff. Automate it; this is the safety net for a project with no test runner.
+**What it promises.** Read `## Requirements`, the design section (screens and states, interfaces, contracts, value sources, invariants), `## Migration plan` and `## Follow-up`. List every `AC-N` not withdrawn and every promised surface (page, route, table, job, command). Keep items with no code in the list: that is the miss this gate exists to catch. A decision only spec has no criteria: use the row's `Done when`.
 
-### Step 0a: Refactor mode: before/after diff (spawn a subagent)
+**`verify.md`** beside the spec (umbrella: one shared file) gives you ready steps tagged `→ AC-N`. It is a procedure, not the contract: add a check for each requirement it misses, and drop back to the spec where a newer decision changed one. Its coverage lines and old ticks are not results.
 
-Only in refactor mode. It drives the app twice and holds two output sets, so run it in a subagent to keep the main context clean:
-- `model`: set explicitly to a strong model, do not inherit the session model (Claude Code: `sonnet`) · `description: "Verify: before/after diff, <scope>"` · Tools: `Read`, `Bash`, `Grep`, `Glob` (+ browser/HTTP driving)
-- Include the database rules above in the subagent prompt. Its job:
-  1. Identify the affected surfaces from the diff (endpoints, queries, jobs, pages). Pick representative ones per changed area, favoring output that is most observable and most likely to reveal a behavior shift.
-  2. Capture BEFORE (the state before the change). Prefer a throwaway git worktree at the ref before the change (the base branch, or the commit before the refactor): `git worktree add <tmp> <ref>`, start the app in that worktree, hit each surface, save the raw outputs, `git worktree remove <tmp>`. Only if worktrees aren't available, fall back to `git stash --include-untracked` (plain `git stash` leaves new files behind and contaminates the "before"), restore with `git stash pop` after.
-  3. Capture AFTER: with the change applied, start the app, hit the same surfaces the same way, save the outputs.
-  4. Diff only surfaces captured in both runs. Report missing comparisons as blocked, never pass an incomplete comparison. For a behavior preserving change they must be byte identical (modulo intentional, documented differences). Report any diff as a regression.
-- Relay: blocked surfaces and reasons, surfaces diffed, identical vs differing, the exact diff for any that changed → run `/debug`. Then stop (skip the feature mode steps).
+**No spec** → 2 to 5 things a person could watch, from the request and any `Done when`. Create no criteria, spec or checklist file.
 
-### Step 0b: Load the spec contract (if a governing spec exists)
+**Sources conflict** and nothing above settles it → show both, block only what depends on it. Engineer approved changes are settled.
 
-Follow the target feature's spec pointer first. Otherwise match branch, feature and changed paths within the mirrored spec directory (product, `_root` or legacy workspace, under the active artifact base). Resolve ambiguity before proceeding. Read `NNNN-<feature>.md` or `NNNN-<feature>/index.md` in that directory. No governing spec for a trivial change → verify observed behavior.
+**Build approach** sets the bar: the feature's own tag, else the product's scope header, else root `AGENTS.md`, else an end to end slice (say you assumed it). Verify hard what the slice promised to make real, don't fail it for what it may still fake:
+- Tracer Bullet: one real request through every layer to a real result.
+- Skateboard: the thinnest core loop really works, not the trimmings.
+- Facade: screens, states and navigation work on placeholder data. A stub or a reset on reload is the plan, never proof of saving.
+- Journey: this phase's whole user journey, not isolated screens.
 
-The spec carries the contract: `## Requirements` with IDed acceptance criteria (`AC-1`, `AC-2`, …) plus the surfaces it specs (pages, routes, tables, migrations). Load the checklist:
+**Several features named together** → observe shared behavior once, map it to each contract, keep verdicts and ticks separate. A dependency outside the target is reported beside the verdict, not in it.
 
-1. Prefer the per feature `verify.md` beside the spec if present; `/develop` emits it as concrete, already resolved verify steps tagged with the `AC-N` each exercises:
-   ```markdown
-   # Verify: <feature> · spec NNNN
-   ## UI / manual
-   - [ ] <action> → <expected>   → AC-N
-   ## Commands
-   - [ ] `<command>` → <expected> → AC-N
-   ## Acceptance-criteria coverage
-   - AC-1 … · AC-2 … · …
-   ```
-2. Else fall back to the spec's `## Requirements` directly, and turn each `AC-N` into an observable check yourself.
+### Step 2: Plan the checks and the launch
 
-You now hold the `AC-N` list to confirm and the specced surface list to confirm exists. Carry both into Steps 1 to 4; the per AC verdict comes in Step 4b, reported in Step 5. Spec conformance decides what to check and what "met" means; the feature/refactor modes are how you drive the app to check it.
+Map each criterion and surface to the observation that would prove it. One observation may prove several. Earlier test results, old ticks and reported problems tell you where to look first.
 
-### Step 0c: Calibrate "working" to the build approach
+**Launch**, first that applies: the engineer's or spec's instructions → a project run skill or the nearest `AGENTS.md` → orchestration that covers the needed apps, scripts or task runner (Docker Compose, .NET Aspire, `package.json`, `Makefile`, `Procfile`) → the standard command for the project type (`npm run dev`, `dotnet run --project <path>`). Several solutions, apps or profiles → name one explicitly. Start only what the behavior needs, every service it crosses included. A running app you may use saves a launch. A shared library change → run the affected consumers too. A framework says nothing about the rest: .NET does not imply EF, a host or a UI.
 
-Know what this slice was meant to be. Read the build approach for THIS feature with precedence: the feature's scope row `Approach` override if its row declares one, else the project default (selected product header, else root `AGENTS.md`). A feature declaring its own approach (e.g. a Facade prototype in a Skateboard project) is verified by ITS approach; others use the project default. If neither records one, use the reasoned default (an end to end / Tracer Bullet slice for production work) and note the assumption. The wrong bar produces false failures or false passes.
+### Step 3: Run, observe, record
 
-The judgment: what did this slice promise to make real, and what is it still allowed to fake? Verify the former hard; don't fail the slice for the latter. Common framings and their bars: a thin end to end path wired through every layer (the whole path carries a real request to a real result); a thinnest usable core loop (that one loop genuinely works, not the trimmings); a UI first shell wired to placeholders (shell and placeholder flow render and navigate; a stubbed data source is the plan, not a defect); a full user journey per phase (the journey end to end, not isolated screens). Let the label set the bar, then carry it into the scope and conformance verdict. Acceptance criteria say what must be true; the approach says how much of the stack behind them is real yet.
-
-### Step 1: Scope the observable behaviors *(feature mode)*
-
-Base branch `BASE`: `git rev-parse --verify main`; on success use `main`, otherwise `master`. List changed files: `git diff --name-status "$BASE"...HEAD` and `git diff --name-status` (uncommitted too).
-
-Spec contract loaded (Step 0b)? The checklist is your scope: each `verify.md` step / `AC-N` is an observable behavior to exercise, each specced surface (page, route, table, migration) a thing to confirm was built. Don't narrow to only the changed files: an AC or surface with no implementation is exactly the miss this gate catches; keep it listed and let Step 4b flag it. Use the git diff to locate where each is (or isn't) implemented.
-
-No spec? From the changed files write the 2 to 5 concrete things a human could watch to know the change works, e.g. "the /pricing page renders all three tiers and the CTA opens checkout". If a feature scope exists (in `docs/scope/`), anchor these to that feature's acceptance criteria / sub tasks. Keep them observable, not internal.
-
-### Step 2: Determine how to run the app
-
-**Monorepo, or several workspaces:** Identify affected runnable applications from workspace configuration, project manifests (e.g. `package.json`, `*.csproj`), code pointers, and runtime dependencies. Resolve run commands in order: explicit spec instructions → applicable `AGENTS.md` (nearest first) → configured scripts, task runners, or orchestration tooling → standard commands supported by the detected project configuration. Prefer established repository-level orchestration when it covers the required applications (e.g. Docker Compose, .NET Aspire, or a filtered monorepo command); otherwise, start each required application individually (e.g. `npm run dev`, `dotnet run`). A feature spanning multiple applications or services runs all components required to prove its behavior end to end. For a shared library or package change, run the affected applications that consume it. If commands remain ambiguous or a required application cannot be started, report the blocker and what remains unverified. Never treat partial verification as complete.
-
-In order:
-1. A project run skill / documented command: a project specific "run/start" skill, then `AGENTS.md`, then `package.json` scripts (`dev`, `start`), `Makefile`, `Procfile`, `docker-compose`. Prefer what the project already uses.
-2. Built in patterns by project type if nothing is documented:
-   - Web app → start the dev server, then drive the route: prefer a connected browser automation MCP (real navigation, clicks, form submits, screenshots); else your agent's own browser tool; else, headless, request the route over HTTP and check the returned HTML plus a boot check (server starts, health route responds).
-   - API / backend → start the server, hit the endpoint (curl/HTTP client).
-   - CLI → run the command with representative arguments.
-   - Library → exercise the public API via a tiny scratch script or the REPL.
-   - Background job / worker → trigger the job and watch it run to completion.
-
-Can't tell how to launch it? Ask the engineer for the start command before proceeding.
-
-### Step 3: Run and exercise
-
-Launch the app (prefer a background process so you can interact with it). Use a connected MCP where it makes the check real: a browser automation MCP to drive the UI (navigate, click, type, submit, screenshot); a database MCP to confirm the live schema for a data layer criterion (the migration applied check in Step 4b: proof the column really exists, not an assumption). For heavier interaction, spawn a subagent with the tools to drive the browser/CLI and capture evidence, keeping the main context clean. Per scoped behavior:
-- UI → navigate to the route, interact (click, type, submit), screenshot the result and any error state. Check the rendered output, not just a 200.
-- API → send the request, capture status + body; verify the shape and key fields.
-- CLI / job → run it, capture stdout/stderr and any output artifact.
-
-Watch server/console logs for errors or warnings even when the UI "looks" fine.
-
-**Keep an evidence ledger as you go.** For every behavior you exercise, write down, at the moment you observe it, the artifact that proves you exercised it:
-
-| Behavior kind | The evidence to record |
+| Promise | What proves it |
 |---|---|
-| UI | the URL you loaded, the screenshot path you saved, and what you saw rendered |
-| API | the exact request line, the HTTP status, and the key fields of the body |
-| CLI / job | the exact command, its exit code, and the stdout/stderr excerpt |
-| Data layer | the query you ran against the live schema, and its result |
+| Screen | Rendered result plus real interaction: navigate, click, type, submit. Promised loading, empty, error and validation states, widths, keyboard and accessibility, metadata, and the look of the design source the spec names. Saving → reload and look again |
+| API | Status, key fields, authorization, failure behavior. Then read back the effect, and that a rejected call changed nothing. A 200 or 202 proves neither saving nor completion |
+| Job, worker, message | One identifiable test item reaches its final state, within a bounded wait. Queued is only queued |
+| CLI, import, export, library | The public entry point on real input: exit code, output or file contents, failure behavior. A scratch script will do, no host or UI needed |
+| Integration | Say how far it got: substitute, provider sandbox, or approved live. A callback only when promised. A database rollback undoes no outside action |
+| Stored data | The live schema or rows on the intended target, through project tooling, a read only query or a database MCP. A schema check proves no behavior |
+| Artifact only (a script, a migration file) | Generate or validate it in scratch, inspect the output, claim exactly that |
 
-You cite these in the report. A behavior with no recorded evidence is not verified, however sure you are.
+Only when the contract asks for it: a failed batch leaves nothing half written · a repeat makes no duplicate · truly simultaneous requests keep the invariant (one after another proves no race) · old records, date boundaries and unrelated rows stay right.
 
-### Step 4: Observe vs expected
+**Driving a UI**: a connected browser automation MCP → your agent's browser → the project's own browser tool. None → request the route over HTTP, check the HTML and that the server boots, then give the engineer short manual steps. HTTP proves delivery, never looks, hydration or interaction. Watch console and server logs even when the page looks fine.
 
-Per behavior, decide pass / fail / blocked against what should happen. A behavior that throws, renders broken, returns the wrong shape, or logs an error is a fail; capture the exact error. "Blocked" means you couldn't exercise it (missing data/creds); say what's needed.
+**Evidence ledger.** Write it down at the moment you observe it: UI → URL, screenshot path, what rendered · API → request line, status, key fields · command → exact command, exit code, excerpt · data → query and result · each with its target and build.
 
-### Step 4b: Conformance verdict *(only when a spec contract was loaded in Step 0b)*
+**What counts for PASS: only what this run observed**, helpers included, and once is enough for every criterion it proves. A test run counts when you ran it now and it exercised the real component across the boundary in question. Zero tests, skipped tests or a mock in place of that boundary prove nothing about it. Source, SQL text, a build, a green total, an old tick or an earlier result are pointers, never proof. An earlier failure is reported as earlier, not as today's verdict.
 
-Roll observations into a per criterion and per surface verdict. For every `AC-N` and specced surface, assign:
+**Results the engineer reports**: record as theirs what they saw, on which build and target, and what is missing. Ask only for a missing fact that matters. They may accept that as enough, which is their decision and not your PASS. Asked only to assess existing evidence → run and write nothing, and say so.
 
-- met ✅: the check passed / the surface exists and behaves as specced.
-- specced but missing 🚫: specced but no implementation at all; never built, nothing to exercise. Name the exact spec item and the fix, e.g. "the spec requires `/auth/verify-email`, page not found (no route, no file); build it before this is done."
-- specced but not applied ⚠️: the code exists but its runtime check fails. Classic case: a written but un applied migration, e.g. "Migration `0007_add_verified_at.sql` is committed but the column isn't in the live schema; run the migration."
-- blocked ⚠️: couldn't be exercised (missing data/creds/env); say what's needed. Not applied is a confirmed runtime failure; blocked is unknown.
+### Step 3b: Compare before and after *(refactor or mixed)*
 
-Missing = never built (a scope miss); not applied = built but not live/correct at runtime (a wiring miss). Both block "done"; report them separately so the fix is obvious. Conformance is PASS only when every `AC-N` is met and every specced surface exists; one missing or not applied item makes the overall verdict FAIL.
+1. Pick surfaces from the diff and the contract, those most likely to reveal a shift: pages, endpoints, queries, jobs.
+2. **Before** = the merge base, or the commit before the refactor (`HEAD` when it is uncommitted). Use a throwaway copy in scratch: `git worktree add --detach <tmp> <ref>`, or `git archive`. Give it its dependencies and configuration without printing values. Never stash, reset or switch the engineer's checkout. No safe copy → the comparison is blocked, go on with other checks.
+3. **After** = the change as it stands. Both runs get the same inputs, data, configuration, clock where it matters, browser and viewport, each with its own ports and state.
+4. Compare only surfaces captured in both: exact for deterministic output, screenshots and interaction for UI. Normalize only noise outside the contract (a generated id, a timestamp), say what, and never hide a changed value, order, date or look.
+5. An unexplained difference is a FAIL. A missing capture, or noise you can't separate, is blocked.
 
-### Step 4c: The evidence gate (a verdict you cannot fabricate)
+### Step 4: Judge
 
-This skill exists to prove the change works by running it. Reading the code, seeing green tests, or reasoning that it *should* work are not observations, and none of them may produce a ✅ or a PASS. Apply these rules literally:
+Compare with the expected outcome first. A required rejection (a 409 with the right body and no change) is a success. An unexpected error, a broken screen or a wrong effect is a failure. A warning the change did not cause is a side note.
 
-1. **No evidence, no ✅.** A behavior is `met` only if you can cite the ledger entry from Step 3 that proves it: the command and its output, the URL and what rendered, the screenshot path, the query and its result. Cite it inline in the report. If you cannot cite it, the behavior is `blocked`, not `met`.
-2. **Never started, never PASS.** If you did not actually launch and exercise the app in this run (no dev server, no request sent, no command run), you may not emit PASS or ✅ for anything. Report `blocked` for every behavior, say plainly that nothing was exercised and why, and stop.
-3. **A tool you could not use is a block, not a pass.** No browser MCP, no database MCP, missing credentials, a build that will not start: each makes the behaviors that needed it `blocked`. Degrading to "looks right in the code" is the exact failure this skill is built to prevent.
-4. **Say what you did not check.** If some behaviors were exercised and others were not, the report must list the unexercised ones under Blocked. A partial run reported as a full pass is worse than no run.
+### Step 4b: Verdict per item, then overall
 
-Overall verdict PASS requires every behavior verified with cited evidence, and (when a spec contract was loaded) every `AC-N` met and every specced surface present. Anything else is FAIL or BLOCKED.
+- met ✅: cited evidence from this run proves the whole item. A part, a stand in or a prerequisite does not.
+- failed ❌: it ran and did the wrong thing.
+- specced but missing 🚫: never built. A full search shows no page, route or code. Say it was found by search, not by running.
+- specced but not applied ⚠️: built, but confirmed absent on the target this item needs, with no deployment still owed by someone else, e.g. the migration exists and the column is not in the live schema.
+- blocked ⚠️: could not be proved: no approval, access, data, tool or baseline, or a deployment its owner (a DBA, a pipeline) still has to do. No access is not proof of absence.
 
-### Step 5: Report
+Overall, first match wins:
+1. Any failed, missing or not applied → **FAIL**. List the blocked items beside it.
+2. Any blocked, or nothing to check → **BLOCKED**.
+3. Every criterion, behavior and surface met → **PASS**.
 
-Update the scope: if this feature is on the scope (`docs/scope/`) and the verdict is PASS, tick its `Verify it` box and end it with one evidence note: date, what you ran against, the result (e.g. `(2026-01-15: web and API run locally, 6 of 6 ACs met)`). Replace the old note; no logs or secrets. **Also tick, in this feature's `verify.md`, each step you actually ran and that passed** (`- [ ]` → `- [x]`); leave a step unticked if it failed or you could not run it. This is per feature: only the feature you verified gets ticked, other features' `verify.md` files stay unchecked until you verify them (expected, not a miss). What happens next depends on the workflow tier (the effective tier: the feature's own tier tag if set, else the scope header `**Workflow:**` default):
+Nothing was run → never PASS, say "not started" and why. Only some checks were asked for → the verdict names them (`PASS, AC-2 only`) and the feature stays open. A tool you lacked is blocked, never "looks right in the code". A fabricated PASS is the one output this skill must never produce: every later step trusts it.
 
-- **On PASS, offer `done`, don't gate it.** If `Verify it` is the feature's last box (`Alpha` tier), suggest marking it `done`: "Verified and passing, mark it `done`, or keep going, your call." On the engineer's go, set `done` and mirror the spec's `**Status**:` line `In Progress` → `Accepted` (surgically; not `In Progress` → flag). If there are later boxes (`Test it` at `Beta`/`GA`), suggest `/test <feature>` as the next step, but the engineer may mark `done` and skip it. An `Assumed` spec does not block `done`; flag it ("owes ratification, `/architect` when you can") and let them decide.
+### Step 5: Record *(only existing entries, only on a full PASS)*
 
-On FAIL or BLOCKED, tick nothing, keep earlier ticks and report the gaps. Advise `/clear` before moving to a new feature (the spec and `verify.md` hold the state, so a fresh session loses nothing and stays cheap).
+Read each entry again right before you edit it, and change only those lines. It moved, is ambiguous or can't be written → leave it and say so.
+- **Scope**: tick this feature's `Verify it` box and end it with one evidence note: date, target, what ran, result, e.g. `(2026-01-15: web and API run locally, 6 of 6 ACs met)`. Replace the old note. No logs or secrets.
+- **`verify.md`**: tick the steps you ran that passed. Keep their wording and tags. An umbrella child proved in full → only steps tagged with that child. The umbrella's own box waits for every child it covers.
+- **FAIL, BLOCKED, a partial run or a historical build** → tick nothing. Leave earlier ticks and notes, and report each one this run contradicts or that is out of date.
+- **`done` is the engineer's.** Offer it on PASS when `Verify it` is the last open box, never gate it. On their yes: status in the table and the heading, and the spec's `**Status**:` from `In Progress` to `Accepted`. Never move any other status, or an umbrella with required work left: flag it. `Assumed` does not block `done`, it still owes `/architect`. Skipped stays recorded as skipped, not verified.
 
-**Confirm the update as a closing gate** (don't skip it): state in the report exactly what you ticked in each file, e.g. "Scope: ticked `Verify it`. Spec: status → `Accepted`." No matching scope row → say so ("no scope row matched `<feature>`"), don't finish silently.
+### Step 6: Report
+
+Fill this in, omit empty lines, group passing items:
 
 ```
-Lead with the verdict; list only what failed or is owed; point to verify.md for the rest (per `docs/conventions.md`). Template:
+## /check verify <feature> · <PASS | FAIL | BLOCKED>
 
-```
-## /check verify <feature> Â· <PASS | FAIL | BLOCKED>
-
-**<PASS: all N behaviors met, every specced surface built · FAIL: M of N failed · BLOCKED: K couldn't be exercised>.**   (never PASS or ✅ if you did not actually run the app; say "not started")
-Next (this feature's next unticked box in the scope): PASS → `/test <feature>` if a `Test it` box remains, else the next feature · FAIL → `/debug <feature>` · missing surface → `/develop <feature>` · BLOCKED → what's needed to run it
-
-Failing / owed (omit if PASS):
-- <behavior or AC-N>: <what went wrong + evidence path> → <run /debug | build it, specced but missing | apply the migration, built but not live>
-
-Ran via <command/url>; verified <N> behaviors (evidence recorded). per AC detail in verify.md.
+**<N of M criteria and surfaces met. K failed, J blocked.>** Build: <commit, uncommitted changes, target>
+Evidence: <AC-1, AC-3: what was run → what was seen, or the screenshot path>
+Failing: <AC-N or surface>: <label, what went wrong, how to reproduce>
+Not proven: <AC-N>: <why, and the smallest check or approval that settles it>
+Reported by you: <what, on which build>
+Recorded: <what was ticked or changed in each file | nothing, and why>
+Next: <one step>
+For /check review: <worked but looked fragile: slow, console warning, missing empty state>
 ```
 
-The passing behaviors and their evidence are the record, not the summary; do not list each one. `/test` reads verify.md itself, so no "what to lock in" list here.
+**Next**, one suggestion they may skip, never run by you:
+- Missing → `/develop <feature>` · wrong at runtime → `/debug <feature>` · contract conflict → `/architect <feature>` · not applied or an environment gap → its owner and what is needed.
+- PASS → the feature's next unticked box. None left → offer `done`. No boxes → by tier (the feature's tag, else the scope's `**Workflow:**`): `/test <feature>` from Beta up, else you are finished.
 
-**For /check review**:
-- <anything that worked but looked fragile: slow response, console warning, missing empty state>
-```
-
-Drop the Spec conformance / Missed surfaces / Not applied sections when there was no governing spec. Keep them but write "none" when a contract was loaded and every item is met.
-
-Clean up any process you started. `/check verify` confirms reality, never fixes or asserts: `/debug` for failures, `/develop` to build a surface that is missing or not applied, `/test` to make passing behaviors permanent. A FAIL conformance verdict means the feature is not done, even if every test is green.
-
-A BLOCKED verdict is honest and useful: it names what would make the change exercisable. A fabricated PASS is the one output this skill must never produce; every later step trusts it.
+Before a new feature, suggest a fresh session: the files hold the state.

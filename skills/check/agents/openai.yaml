@@ -4,4 +4,4 @@
 interface:
   display_name: "Check"
   short_description: "Prove a change works, or review it, before merge"
-  default_prompt: "Run the check skill: read its SKILL.md, then pick a mode. Use verify to drive the real app and prove the change works, or review for a fresh-model code review of the diff."
+  default_prompt: "Use $check verify to run the real app and prove the change I name works against its spec, or $check review for a fresh model code review of the diff. When I name no mode, ask me which one."
