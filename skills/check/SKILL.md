@@ -1,6 +1,6 @@
 ---
 name: check
-allowed-tools: Bash, Read, Grep, Glob, Write, Agent
+allowed-tools: Bash, Read, Grep, Glob, Write, Edit, Agent
 argument-hint: [verify | review]
 description: "Confirm a change before merge. `/check verify` drives the real app to prove behavior against the spec (every criterion met, every surface built). `/check review` runs a senior code review on a fresh model, one that did not write the code. Verify after /develop, review before a PR. Findings go to docs/reviews/, code is never edited."
 ---
@@ -18,7 +18,9 @@ Both `/check` modes are optional. If you use both, verify first.
 - **`verify`** (runtime proof): run the real app and watch the change behave. Proves it works and conforms to the spec (every acceptance criterion met, every specced surface built), which green tests never reveal. Read only on code. On a full PASS it ticks this feature's existing verify boxes, and sets `done` only when you say so. Typically after `/develop`.
 - **`review`** (fresh model code review): a senior read of the diff on a **different model than wrote the code** (a model reviewing its own output shares its blind spots). Writes findings ranked by severity to `docs/reviews/`. Read only. Typically before a PR.
 
-Neither mode edits code. `verify` points failures at `/debug` or `/develop`; `review` reports findings to fix.
+Neither mode edits code. Use `Edit` only for the workflow records the selected mode owns. The review subagent writes findings only and gets no `Edit`.
+
+`verify` points failures at `/debug` or `/develop`; `review` reports findings to fix.
 
 ## Pick the mode (route before doing anything else)
 

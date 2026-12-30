@@ -26,10 +26,12 @@ Check what a launch, build, test, request, worker or cleanup really triggers and
 
 **Shared, live or unclear target without approval** → ask once, naming host, resource and operation, never the password, and recommend a disposable one. A yes covers that operation on that target for this session: don't ask twice, don't stretch it. No answer → hold only that check, mark it blocked, go on.
 
-**Protect values.** Scan before you open a file, log, diff or output that may hold secrets. Only line numbers come out:
+**Protect values.** Before reading a file, log, diff or output that may hold secrets, you and any helper must use the full pattern below unchanged. Adapt only the command to your shell. Return only matching line numbers. If you can't run the full scan safely, leave the contents unread and block only checks that need them.
 ```sh
 P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([^a-z0-9(]*[:=]|[^a-z0-9(]+(is +)?[^ ]*[0-9])|token(_[a-z0-9_]+)?[^a-z0-9(]*[:=]|(api|access|auth) ?token +(is +)?[^ ]*[0-9]|authorization[^a-z0-9]*[:=]|(bearer|basic) +([^ ]*[0-9_=]|[^ ]{16})|://[^ ]*@|eyJ[a-z0-9_-]{10}|private key'
-grep -niE "$P" "$FILE" | cut -d: -f1            # PowerShell: (Select-String $P $FILE).LineNumber
+# Bash: grep exits 1 for no matches, 2 for errors
+(set -o pipefail; grep -niE "$P" -- "$FILE" | cut -d: -f1)
+# PowerShell: (Select-String -Pattern $P -LiteralPath $FILE -ErrorAction Stop).LineNumber
 ```
 - `.env*`, `appsettings*.json` and other config that holds values: key names only.
 - Use synthetic data. Select the fields you assert, never dump whole rows, headers, tokens or logs. No screenshot of private data. Nothing sensitive goes into chat, a brief, a URL, a note or scratch.
