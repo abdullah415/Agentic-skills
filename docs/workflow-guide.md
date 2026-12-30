@@ -178,7 +178,7 @@ You run `test`. It writes a real test suite for the code you just changed, worki
 
 #### Stage 8, get a second opinion
 
-You run `check` in its review mode. It runs a senior code review, and it runs on a different model than the one that wrote the code, because a model reviewing its own work tends to agree with itself. It writes its findings to `docs/reviews/`, sorted from the most serious down to small preferences, and it also says what the change did well. It reads the code, it does not change it.
+You run `check` in its review mode. It runs a senior code review, on a different model than the one that wrote the code where your agent can, because a model reviewing its own work tends to agree with itself. When that is not possible it says so, and leaves the fresh model box open. If the other agent wrote the change, the one you are in can simply review it. It writes its findings to `docs/reviews/`, sorted from the most serious down to small preferences, and it also says what the change did well. It reads the code, it does not change it.
 
 #### Stage 9, write it up
 
