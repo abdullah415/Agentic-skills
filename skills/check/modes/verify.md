@@ -26,14 +26,7 @@ Check what a launch, build, test, request, worker or cleanup really triggers and
 
 **Shared, live or unclear target without approval** → ask once, naming host, resource and operation, never the password, and recommend a disposable one. A yes covers that operation on that target for this session: don't ask twice, don't stretch it. No answer → hold only that check, mark it blocked, go on.
 
-**Protect values.** Before reading a file, log, diff or output that may hold secrets, you and any helper must use the full pattern below unchanged. Adapt only the command to your shell. Return only matching line numbers. If you can't run the full scan safely, leave the contents unread and block only checks that need them.
-```sh
-P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([^a-z0-9(]*[:=]|[^a-z0-9(]+(is +)?[^ ]*[0-9])|token(_[a-z0-9_]+)?[^a-z0-9(]*[:=]|(api|access|auth) ?token +(is +)?[^ ]*[0-9]|authorization[^a-z0-9]*[:=]|(bearer|basic) +([^ ]*[0-9_=]|[^ ]{16})|://[^ ]*@|eyJ[a-z0-9_-]{10}|private key'
-# Bash: grep exits 1 for no matches, 2 for errors
-(set -o pipefail; grep -niE "$P" -- "$FILE" | cut -d: -f1)
-# PowerShell: (Select-String -Pattern $P -LiteralPath $FILE -ErrorAction Stop).LineNumber
-```
-- `.env*`, `appsettings*.json` and other config that holds values: key names only.
+**Protect values** as `SKILL.md` says, the full scan included. While you run things, also:
 - Use synthetic data. Select the fields you assert, never dump whole rows, headers, tokens or logs. No screenshot of private data. Nothing sensitive goes into chat, a brief, a URL, a note or scratch.
 - No safe way to observe it → that check is blocked.
 
@@ -50,12 +43,7 @@ P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([
 
 ### Step 1: Load the contract
 
-**Which spec governs.** Follow the feature's row (the product's At a glance table, possibly a linked epic) to its spec pointer. No pointer → match the feature in the specs folder mirroring that scope. Ambiguous → ask.
-- `In Progress`, `Accepted`, `Assumed`, or `Proposed` with a link from the row → governs. `Assumed` stays `Assumed`: say so in the report.
-- `Superseded by` → follow the link, unless the engineer asked about the old version.
-- `Proposed` without a link → a draft, it replaces nothing. Nothing else governs → ask whether it is agreed.
-- `Not adopted`, a child its umbrella does not list, another product's spec → governs nothing.
-- Umbrella → its `index.md`, then only the children in the target. Children number separately: always write `0003 AC-1`.
+**Which spec governs**: settle it with the rule of that name in `SKILL.md`.
 
 **What it promises.** Read `## Requirements`, the design section (screens and states, interfaces, contracts, value sources, invariants), `## Migration plan` and `## Follow-up`. List every `AC-N` not withdrawn and every promised surface (page, route, table, job, command). Keep items with no code in the list: that is the miss this gate exists to catch. A decision only spec has no criteria: use the row's `Done when`.
 

@@ -21,7 +21,7 @@ Run `/debug` anytime something breaks. Run a bare `/scope` anytime to see where 
 | `audit` | Writes the AGENTS.md context files every other skill reads. |
 | `architect` | Makes a load bearing decision and writes it as a build spec in `docs/specs/`. |
 | `develop` | Builds a feature, UI or backend, from its spec. Gates to `/architect` if a decision is owed. |
-| `check` | Confirms a change before merge. `/check verify` runs the real app; `/check review` reads the code on a second model. |
+| `check` | Confirms a change before merge. `/check verify` runs the real app; `/check review` reads the change with fresh eyes, on a second model where your agent can. |
 | `test` | Writes a test suite for the code you just changed. |
 | `document` | Writes the PR text, changelog, release note, or postmortem from the real diff. |
 | `sync` | Keeps AGENTS.md, the scope, and spec statuses current after a change. |
@@ -133,7 +133,7 @@ Each skill's instructions live in its `SKILL.md`, which is what every client rea
 
 ### What works across agents today
 
-`scope`, `audit`, `architect` and `develop` keep everything the next session needs in project files, so you can start in one agent and continue in the other. `/check verify` is written to the same rules. `/check review` and the other four skills are unchanged from the original in this respect: they run, and their frontend support is intact, but they have not been reviewed yet for switching agents or for mixed .NET repositories (see the known gap under `test` below).
+`scope`, `audit`, `architect` and `develop` keep everything the next session needs in project files, so you can start in one agent and continue in the other. Both `/check` modes are written to the same rules. A review records which revision it read, who reviewed it and how independent that was, so a change written in one agent can be reviewed in the other. The other four skills are unchanged from the original in this respect: they run, and their frontend support is intact, but they have not been reviewed yet for switching agents or for mixed .NET repositories (see the known gap under `test` below).
 
 ## Where to start
 
@@ -189,7 +189,7 @@ When: a load bearing choice is unmade (a stack, a data model, a provider, a page
 When: after the decision exists. It gates to `/architect` if a design is owed. Monorepo: builds inside each workspace the feature touches, using its commands, and checks that both sides of a contract agree.
 
 **check**: Confirms a change before merge, in two modes.
-When: `/check verify` after `/develop` to run the real app and prove the feature works against the spec; `/check review` before a PR for a senior review on a different model than wrote the code. Any project type.
+When: `/check verify` after `/develop` to run the real app and prove the feature works against the spec; `/check review` before a PR for a senior review of a feature, a PR or your local changes. It uses a different model than wrote the code where your agent can, and tells you when it could not. It only reads: it runs no code, tests or builds. Any project type, with a frontend, a backend or both.
 
 **test**: Writes a senior test suite for your uncommitted change and saves your framework choice.
 When: after building a feature or fixing a bug. Monorepo: resolves the framework per package. Known gap (deferred to a dedicated review of `test`): packages are found through `package.json` and JavaScript tooling, so a .NET or other non JavaScript workspace in a mixed repo is not yet supported.
