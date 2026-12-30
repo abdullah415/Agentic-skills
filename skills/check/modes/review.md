@@ -28,7 +28,9 @@ Work out what was asked before you think about reviewers. Nothing to review → 
 - **Read the reviewed revision**, not whatever is checked out: `git cat-file blob <head>:<path>`, `:<path>` for staged, the base side for deleted lines. A commit missing here (shallow, not fetched) → name it and ask the engineer to fetch it, or for another target. Never review a stand in.
 - Two plausible targets or products → ask.
 
-Note the full base and head commits. For each local layer note a fingerprint: write its diff to scratch with `--output=<absolute path>`, then `git hash-object --no-filters <file>` (new files: hash each one). Show no patch before it is scanned. No scratch allowed → say that local content has no fingerprint. Delete scratch files at the end.
+Keep full base and head IDs. For each included nonempty staged or unstaged layer, pipe its exact diff bytes into `git hash-object --stdin` without `-w`. Use process streams if PowerShell converts bytes to text. Check both exits. For each new file record its path and `git hash-object --no-filters -- <path>`. Keep full hashes. A missing or unreliable fingerprint → mark that layer unverified, never substitute HEAD. Independence stays separate.
+
+Keep raw patches and blobs in memory only. Before displaying excerpts, apply *Protect values* to the same input, including removals. Check the source and scan separately. On error show nothing from that input and name the gap.
 
 ## Step 2: Find the contract (pointers only)
 
@@ -64,30 +66,34 @@ Say it in one line, then start: "Reviewing <target> against <base> with <reviewe
 
 ## Step 4: Review
 
-**Inline** → read the two bundled files and follow them within the same limits.
+**Inline** → follow the two bundled files with `OUTPUT_PATH none`. Keep the full report in memory for Step 5.
 
 **Helper** → give it the absolute path of `review-agent-prompt.md` to read and follow, and these `Placeholder values:`. Pass paths and commands, never patches or file dumps.
 - `SKILL_PATH`, `REVIEW_GUIDE`: absolute paths of `SKILL.md` and `review-guide.md`
 - `TARGET`: feature, product, base, head, local layers with fingerprints, changed files with status, the exact Git command per layer
 - `CONTEXT`, `CONTRACT`: the paths and pointers from Step 2
 - `REVIEWER`: author, reviewer, helper or inline, independence
-- `COUNTS`: `yes, if coverage is complete` or `no, <why>`
+- `COUNTS`: `yes, if coverage is complete` only for qualifying independence and a verified whole feature with recording allowed, else `no, <why>`
 - `PRIOR_REPORT`: path or `none`
 - `OUTPUT_PATH`: the report path, or `none`
 
-`none` when nothing may be written, or when the helper is read only: it then returns the whole report, and you save it if writing is allowed. Give it read, search and shell tools, plus write for the report, never edit. If your host can't limit tools, these are instructions and not a sandbox, so don't claim one. A helper that can't open files → paste both bundled files plus scanned, masked excerpts, and treat what it could not see as a coverage gap.
+Use `none` for a read only helper or chat only review. Give it read, search and shell tools. Allow write only for an assigned report path, never edit. If your host can't limit tools, these are instructions and not a sandbox, so don't claim one. A helper that can't open files → paste both bundled files plus scanned, masked excerpts, and treat what it could not see as a coverage gap.
 
 **Report path**: `docs/reviews/<YYYY-MM-DD>-<slug>-<id>.md`, or `.workflow/reviews/` when that is the base.
 - `<slug>`: the feature or branch in lowercase, every run of characters outside `a-z0-9` as one `-`, at most 40. Nothing left → `change`.
-- `<id>`: the first 8 characters of the head commit, or of the first local fingerprint when local layers are included.
-- A review that can't count ends in `-not-fresh-model`, or `-partial` when it covers only part of the feature. `/sync` looks for reports in this folder, so the name has to tell them apart.
+- `<id>`: first 8 characters of the first included local fingerprint, else the head commit for committed changes only. Unverified local layer → use `local`.
+- Use `-partial` for limited coverage, a subset or an unverified revision. Otherwise use `-not-fresh-model` only for insufficient independence.
 - Name taken → `-2`, `-3`. Never overwrite a report. Look again right before the review starts.
 
 ## Step 5: Check, relay, record
 
-**Check what came back.** The report is at the path you gave (or that name with `-partial` added), was not there before, and names this target, base, head and fingerprints. Its verdict follows the guide's mapping, and matches the summary and the coverage. A report that fails this, a missing one or a helper that stopped → the review failed. Say so, pass on confirmed findings as unfinished work, offer one re-run. Never relay an older report as this one.
+**Check this run's full report.** `OUTPUT_PATH none` → validate the full text, no file expected. Otherwise require a new file at the assigned path (possibly with `-partial`), or the full text returned on a reported write failure. Never reuse an earlier file.
+- Match target, base, head, layer fingerprints or explicit gaps, coverage, verdict rule and summary. Interrupted review, missing full report or mismatch → review failed. Relay only confirmed findings as unfinished, offer one rerun and stop.
+- Valid report → the verdict stands even if recording fails.
 
-Look at the target's head, fingerprints and file list again, the report itself aside. Changed meanwhile, or you can't tell → the report stands for the revision it names, and does not count. The host reports another reviewer model than you chose → the label changes too. Correct those lines in this run's report, and its name.
+Recheck head, file list and fingerprints with the same options and paths, excluding reports. Changed or unverified → qualify the verdict to what was inspected, set counts to no and use `-partial`. If the host reports another reviewer model, reassess independence. Only correct this run's report and name.
+
+**Save** the validated report yourself for `OUTPUT_PATH none` when allowed, applying the counts and naming rules above. Chat only → write nothing and do not count. Save denied or failed → return the full report in chat with counts set to no. Explain why, without retrying or ticking.
 
 **Relay:**
 ```
@@ -106,7 +112,7 @@ Lead with the verdict. Show every blocker and major. Leave out lines that are em
 
 **Record** last. A box says the review happened, not that it passed, so a counting review with blockers ticks it too. Read the row again, then tick this feature's existing `Review it` box only when all of this holds:
 - independence counts, coverage is complete, and the review covered the feature's whole current code
-- the report is saved, and exactly one row matches
+- the revision is verified and unchanged, the report is saved, and exactly one row matches
 - the box is not marked skipped
 
-End that line with one note, replacing an older one: `(2026-01-15: <head, plus local changes> reviewed by <reviewer>, Changes requested, <report path>)`. Change only that line, keep its encoding and line endings. Anything else → leave the row alone, keep earlier ticks, and say why. No row or box → say so, create none. Never set `done`, accept a spec, touch another box or start another skill. The verdict stands even when recording fails.
+End that line with one note, replacing an older one: `(2026-01-15: <head, plus local changes> reviewed by <reviewer>, Changes requested, <report path>)`. Change only that line, keep its encoding and line endings. Anything else → leave the row alone, keep earlier ticks, and say why. No row or box → say so, create none. Never set `done`, accept a spec, touch another box or start another skill.
