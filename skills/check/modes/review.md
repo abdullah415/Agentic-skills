@@ -22,15 +22,15 @@ Work out what was asked before you think about reviewers. Nothing to review → 
 | A named feature | Its share of the default below, found by its `code in` paths and spec. Already merged → the commits that built it |
 | Nothing (the default) | Merge base → `HEAD`, plus the local layers |
 
-- **Local layers** are separate, because one can hide another: staged (`git diff --cached`), unstaged (`git diff`), new files (`git ls-files --others --exclude-standard`, from the root). Never compare the merge base with the working tree in one diff. A defect in a commit stays a finding when a later layer undoes it: say where it is already fixed. Earlier review reports are not part of the change.
+- **Local layers** are separate, because one can hide another: staged (`git diff --cached`), unstaged (`git diff`), new files (`git ls-files -z --others --exclude-standard`, from the root). Never compare the merge base with the working tree in one diff. A defect in a commit stays a finding when a later layer undoes it: say where it is already fixed. Earlier review reports are not part of the change.
 - **Base**: what the engineer, the PR or `AGENTS.md` names → `git symbolic-ref --short refs/remotes/origin/HEAD` → the only one of local `main` / `master`. None → a repository with one branch has no other base, so review the local layers. Otherwise ask, recommending the likeliest. On the base branch itself, commits its remote does not have yet still count. Detached works the same from `HEAD`.
-- **Read only Git**: `git --no-optional-locks diff --no-ext-diff --no-textconv --full-index -M`, first with `--name-status`. Never print a remote URL.
+- **Read only Git**: `git --no-optional-locks diff --no-ext-diff --no-textconv --full-index -M`, first with `--name-status -z`. Never print a remote URL.
 - **Read the reviewed revision**, not whatever is checked out: `git cat-file blob <head>:<path>`, `:<path>` for staged, the base side for deleted lines. A commit missing here (shallow, not fetched) → name it and ask the engineer to fetch it, or for another target. Never review a stand in.
 - Two plausible targets or products → ask.
 
-Keep full base and head IDs. For each included nonempty staged or unstaged layer, pipe its exact diff bytes into `git hash-object --stdin` without `-w`. Use process streams if PowerShell converts bytes to text. Check both exits. For each new file record its path and `git hash-object --no-filters -- <path>`. Keep full hashes. A missing or unreliable fingerprint → mark that layer unverified, never substitute HEAD. Independence stays separate.
+Keep full base and head IDs. For each included nonempty staged or unstaged layer, pipe its exact diff bytes into `git hash-object --stdin` without `-w`. In PowerShell use byte streams (`BaseStream.CopyTo`). Before starting the receiving process ensure BOM-free stdin (in Windows PowerShell 5.1 set `[Console]::InputEncoding = [Text.UTF8Encoding]::new($false)` in an isolated process, restore in `finally`). Close stdin and check both exits. Check a known Git blob through the same stream. An ID mismatch invalidates its fingerprints. For each new file record its path and `git hash-object --no-filters -- <path>`. Keep full hashes. A missing or unreliable fingerprint → mark that layer unverified, never substitute HEAD. Independence stays separate.
 
-Keep raw patches and blobs in memory only. Before displaying excerpts, apply *Protect values* to the same input, including removals. Check the source and scan separately. On error show nothing from that input and name the gap.
+Keep raw patches and blobs in memory only. Before displaying excerpts, apply *Protect values* to the same input, including removals. Name any gap.
 
 ## Step 2: Find the contract (pointers only)
 

@@ -50,6 +50,8 @@ No interactive picker or modal: a typed choice behaves the same in every AI tool
 
 Both modes, before you open project files. Load what the target needs, never every product, spec or requirements document.
 
+For Git path lists (`ls-files`, `status --short`, `diff --name-status`) add `-z`. Parse NUL fields from raw bytes, including both paths of a rename or copy (destination first in `status -z`, source first in `diff`). Keep names literal, including Arabic, spaces and brackets. Use `git --literal-pathspecs` when selecting exact paths. If names cannot round trip, report the gap.
+
 <!-- PROJECT-CONTEXT:START (identical in /scope, /audit, /architect and /develop; edit all or none) -->
 **Start at the repository root** (`git rev-parse --show-toplevel`). Without Git use the topmost project folder, asking if unclear. Run `git -C "<root>" ls-files --cached --others --exclude-standard`. Check ignored context files and `.workflow/` directly.
 - Scope, `code in` and the request define the product. Only a named area narrows it. Include shared context. Give code helpers the absolute root, whole product or named area and expected workspaces. Check their map against manifests and scope. Scan gaps yourself before drawing conclusions. Exclude installed `.agents/skills/` and `.claude/skills/` from application discovery.
@@ -68,6 +70,8 @@ P='(passw(or)?d|pwd|secret|(api|access|account)[ _-]?key([ _-]?id)?)[a-z0-9_]*([
 (set -o pipefail; grep -niE "$P" -- "$FILE" | cut -d: -f1)
 # PowerShell: (Select-String -Pattern $P -LiteralPath $FILE -ErrorAction Stop).LineNumber
 ```
+- In PowerShell, split in-memory text once (`$lines = $text -split '\r\n|\n|\r'`). Pipe those lines, including blanks, through `Select-String -Pattern $P -ErrorAction Stop`. Use only `LineNumber` (one based) to mask those same lines. Never scan a multiline string as one item.
+- Check the producer separately before releasing any excerpts. For native Git in PowerShell capture `$LASTEXITCODE` immediately, or wait for each process and check its `ExitCode`. `$?` alone is insufficient. A failed read or scan → withhold that input.
 - `.env*`, `appsettings*.json` and other config that holds values: key names only.
 
 **Which spec governs.** Follow the feature's row (the product's At a glance table, possibly a linked epic) to its spec pointer. No pointer → match the feature in the specs folder mirroring that scope. Ambiguous → ask.
